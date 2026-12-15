@@ -63,12 +63,14 @@
 <link rel="preload" href="fontes/manrope-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
-<script>if ("IntersectionObserver" in window) document.documentElement.classList.add("js-flutuante");</script>
+<script>document.documentElement.classList.add("js");if ("IntersectionObserver" in window) document.documentElement.classList.add("js-flutuante");</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-navo" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#2B59C3"/><path d="M60 24 L88 92 L60 76 L32 92 Z" transform="rotate(40 60 60)" fill="#F4F6FA"/><circle cx="60" cy="62" r="6" transform="rotate(40 60 60)" fill="#12A594"/></symbol>
-  <symbol id="i-whats" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-whats" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413Z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 12 12"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></symbol>
+  <symbol id="i-tocar" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></symbol>
 </svg>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
@@ -80,11 +82,11 @@
       <span class="marca-sub">Software</span>
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="#areas">Áreas</a>
-      <a href="clinicas.html">Clínicas</a>
-      <a class="so-desktop" href="#como-funciona">Como funciona</a>
-      <a href="#imagens-3d">3D</a>
-      <a href="#contato">Contato</a>
+      <a href="#software">Software</a>
+      <a href="#automacao">WhatsApp</a>
+      <a href="#sites">Sites</a>
+      <a href="#modelagem-3d">3D</a>
+      <a class="so-desktop" href="clinicas.html">Clínicas</a>
       <a class="botao pequeno" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento">Pedir orçamento</a>
     </nav>
   </div>
@@ -92,149 +94,185 @@
 
 <main id="conteudo">
 
-<section class="abertura" id="inicio" aria-labelledby="t-inicio">
-  <div class="envoltorio">
-    <div>
-      <h1 id="t-inicio">Projetos sob encomenda em software, automação, sites e 3D.</h1>
-      <p class="abertura-texto">Sistemas para empresas e clínicas, atendimento no WhatsApp, sites e modelagem 3D para qualquer tema. Você conta o que precisa e recebe uma proposta por escrito.</p>
+<section class="hero" id="inicio" aria-labelledby="t-inicio">
+  <div class="envoltorio hero-grade">
+    <div class="hero-texto">
+      <h1 id="t-inicio">Software, automação, sites e 3D sob encomenda.</h1>
+      <p class="hero-linha">Você conta o que precisa e recebe uma proposta por escrito.</p>
       <div class="acoes">
         <a class="botao whats" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Pedir orçamento pelo WhatsApp</a>
-        <span class="alternativa">ou escreva para <a href="mailto:jvcaussi@gmail.com">jvcaussi@gmail.com</a></span>
+        <span class="alternativa">ou <a href="mailto:jvcaussi@gmail.com">jvcaussi@gmail.com</a></span>
       </div>
-      <p class="nota">Orçamento sem compromisso. Pagamento por Pix.</p>
     </div>
-    <nav class="indice" aria-labelledby="t-indice">
-      <p class="indice-titulo" id="t-indice">Áreas</p>
-      <ol>
-        <li><a href="#software">Software sob medida<small>Sistemas internos, clínicas e painéis</small></a></li>
-        <li><a href="#automacao">Automação e WhatsApp<small>Atendimento, lembretes e integrações</small></a></li>
-        <li><a href="#sites">Sites e páginas<small>Site da empresa, páginas de venda e catálogos</small></a></li>
-        <li><a href="#modelagem-3d">Modelagem e imagens 3D<small>Ambientes, produtos e personagens</small></a></li>
-      </ol>
-    </nav>
-  </div>
-</section>
-
-<section class="secao" id="areas" aria-labelledby="t-areas">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-areas">O que fazemos</h2>
-      <p>Cada projeto é feito para o jeito de trabalhar de quem vai usar. Atendemos clínicas e consultórios e empresas de vários ramos: academias, revendas, oficinas, imobiliárias, indústrias e lojas. Alguns projetos juntam duas áreas e aparecem nos dois blocos.</p>
-    </div>
-
-    <div class="blocos">
-
-      <div class="bloco bloco-software" id="software" aria-labelledby="t-software">
-        <h3 id="t-software">Software sob medida</h3>
-        <ul class="bloco-itens">
-          <li><strong class="item-nome"><a href="clinicas.html">Sistemas para clínicas e consultórios</a></strong> <span class="item-linha">Repasse médico, glosas, estoque de injetáveis e números para os sócios.</span> <span class="tambem">também em: <a href="#automacao">Automação e WhatsApp</a></span></li>
-          <li><strong class="item-nome">Sistema interno da empresa</strong> <span class="item-linha">A planilha que só uma pessoa entende vira sistema, com login por pessoa.</span></li>
-          <li><strong class="item-nome">Controle de estoque e pedidos</strong> <span class="item-linha">Entradas, saídas e pedidos num lugar só, com aviso quando algo está acabando.</span></li>
-          <li><strong class="item-nome">Agendamento online</strong> <span class="item-linha">Agenda, confirmação e lista de espera.</span> <span class="tambem">também em: <a href="#automacao">Automação e WhatsApp</a></span></li>
-          <li><strong class="item-nome">Painel de números e relatórios</strong> <span class="item-linha">Vendas, margem e metas num lugar só.</span> <span class="tambem">também em: <a href="#automacao">Automação e WhatsApp</a></span></li>
-          <li><strong class="item-nome">Portal do cliente</strong> <span class="item-linha">O cliente acompanha o pedido, o documento ou o processo.</span></li>
-          <li><strong class="item-nome">Controle de prazos e documentos</strong> <span class="item-linha">Alvarás, licenças e renovações, com aviso antes de vencer.</span></li>
-          <li><strong class="item-nome">Configurador de produto em 3D</strong> <span class="item-linha">O cliente monta o produto (cor, tamanho, acabamento) e vê em 3D.</span> <span class="tambem">também em: <a href="#modelagem-3d">Modelagem e imagens 3D</a></span></li>
-        </ul>
+    <div class="palco">
+      <figure class="palco-3d">
+        <img src="img/3d-fachada.webp" width="1920" height="1080" alt="Fachada de prédio comercial com padaria, modelada em 3D" fetchpriority="high">
+      </figure>
+      <div class="notebook palco-notebook">
+        <div class="notebook-tela">
+          <div class="troca">
+            <img src="img/tela-vendas.webp" width="1600" height="1000" alt="Tela de um painel de vendas com faturamento, metas e gráfico">
+            <img src="img/tela-agenda.webp" width="1600" height="1000" alt="">
+            <img src="img/tela-estoque.webp" width="1600" height="1000" alt="">
+          </div>
+        </div>
+        <div class="notebook-base"></div>
+        <button type="button" class="pausa pausa-hero" data-pausa-hero><svg aria-hidden="true" focusable="false"><use href="#i-pausa"></use></svg><span>Pausar</span></button>
       </div>
-
-      <div class="bloco bloco-automacao" id="automacao" aria-labelledby="t-automacao">
-        <h3 id="t-automacao">Automação e WhatsApp</h3>
-        <ul class="bloco-itens">
-          <li><strong class="item-nome">Atendimento e chatbot no WhatsApp</strong> <span class="item-linha">Responde as perguntas de sempre e passa para uma pessoa quando precisa. Feito com a API oficial do WhatsApp.</span></li>
-          <li><strong class="item-nome">Confirmação e lembretes</strong> <span class="item-linha">Consultas, horários, cobranças e retornos avisados no WhatsApp.</span></li>
-          <li><strong class="item-nome">Agendamento online</strong> <span class="item-linha">Agenda, confirmação e lista de espera.</span> <span class="tambem">também em: <a href="#software">Software sob medida</a></span></li>
-          <li><strong class="item-nome"><a href="clinicas.html">Sistemas para clínicas e consultórios</a></strong> <span class="item-linha">Lembretes de consulta e retornos pelo WhatsApp, junto com o sistema da clínica.</span> <span class="tambem">também em: <a href="#software">Software sob medida</a></span></li>
-          <li><strong class="item-nome">Integrações entre programas</strong> <span class="item-linha">Um sistema conversa com o outro, sem digitar a mesma coisa duas vezes.</span></li>
-          <li><strong class="item-nome">Relatórios automáticos</strong> <span class="item-linha">Os números chegam prontos no e-mail ou no WhatsApp.</span> <span class="tambem">também em: <a href="#software">Software sob medida</a></span></li>
-          <li><strong class="item-nome">Coleta de dados públicos</strong> <span class="item-linha">Acompanha preços de concorrentes, editais e mudanças em páginas da internet.</span></li>
-        </ul>
+      <div class="celular palco-celular">
+        <img src="img/tela-whats-consulta.webp" width="780" height="1688" alt="Conversa de WhatsApp com lembrete e confirmação de consulta">
       </div>
-
-      <div class="bloco bloco-sites" id="sites" aria-labelledby="t-sites">
-        <h3 id="t-sites">Sites e páginas</h3>
-        <ul class="bloco-itens">
-          <li><strong class="item-nome">Site da empresa</strong> <span class="item-linha">Rápido, bom no celular e preparado para o Google encontrar.</span></li>
-          <li><strong class="item-nome">Página de venda ou de campanha</strong> <span class="item-linha">Um produto, um objetivo e o botão para o seu WhatsApp.</span></li>
-          <li><strong class="item-nome">Catálogo online</strong> <span class="item-linha">Produtos com fotos ou imagens 3D, sem loja complicada.</span> <span class="tambem">também em: <a href="#modelagem-3d">Modelagem e imagens 3D</a></span></li>
-          <li><strong class="item-nome">Cardápio e lista de preços digital</strong> <span class="item-linha">Abre no celular e é fácil de manter atualizado.</span></li>
-          <li><strong class="item-nome">Visualização 3D no site</strong> <span class="item-linha">O cliente gira o produto na tela.</span> <span class="tambem">também em: <a href="#modelagem-3d">Modelagem e imagens 3D</a></span></li>
-        </ul>
-      </div>
-
-      <div class="bloco bloco-3d" id="modelagem-3d" aria-labelledby="t-modelagem-3d">
-        <h3 id="t-modelagem-3d">Modelagem e imagens 3D</h3>
-        <p class="bloco-nota">Qualquer tema, sob encomenda. <a href="#imagens-3d">Veja exemplos</a></p>
-        <ul class="bloco-itens">
-          <li><strong class="item-nome">Ambientes e móveis planejados</strong> <span class="item-linha">Cozinhas, dormitórios e lojas vistos antes de construir.</span></li>
-          <li><strong class="item-nome">Fachadas e projetos de arquitetura</strong> <span class="item-linha">O prédio, o letreiro e a vitrine antes da obra.</span></li>
-          <li><strong class="item-nome">Produtos e peças industriais</strong> <span class="item-linha">Para catálogo, site e ficha técnica.</span></li>
-          <li><strong class="item-nome">Variações de cor e acabamento</strong> <span class="item-linha">A mesma peça em várias versões, sem fotografar cada uma.</span></li>
-          <li><strong class="item-nome">Personagens e mascotes</strong> <span class="item-linha">Para marca, campanha ou jogo.</span></li>
-          <li><strong class="item-nome">Objetos e cenários para jogos</strong> <span class="item-linha">Peças avulsas, ambientes e pacotes no estilo do seu jogo.</span></li>
-          <li><strong class="item-nome">Catálogo online</strong> <span class="item-linha">Imagens 3D dos produtos para o catálogo.</span> <span class="tambem">também em: <a href="#sites">Sites e páginas</a></span></li>
-          <li><strong class="item-nome">Visualização 3D no site</strong> <span class="item-linha">O modelo do produto pronto para girar na tela.</span> <span class="tambem">também em: <a href="#sites">Sites e páginas</a></span></li>
-          <li><strong class="item-nome">Configurador de produto em 3D</strong> <span class="item-linha">O modelo pronto para o cliente montar o produto e ver o resultado.</span> <span class="tambem">também em: <a href="#software">Software sob medida</a></span></li>
-        </ul>
-      </div>
-
     </div>
   </div>
 </section>
 
-<section class="secao faixa" id="como-funciona" aria-labelledby="t-como">
+<section class="area area-software" id="software" aria-labelledby="t-software">
   <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-como">Como funciona</h2>
-      <p>Tudo por escrito, pelo WhatsApp ou por e-mail. Você acompanha cada etapa e sabe o que está sendo feito.</p>
+    <div class="area-cabeca">
+      <h2 id="t-software">Software sob medida</h2>
+      <div>
+        <p class="area-frase">Sistemas feitos para o jeito de trabalhar da sua empresa ou clínica.</p>
+        <ul class="etiquetas">
+          <li>Agenda e confirmações</li>
+          <li>Painel de números</li>
+          <li>Estoque e pedidos</li>
+          <li>App no celular</li>
+          <li><a href="clinicas.html">Sistemas para clínicas</a></li>
+        </ul>
+      </div>
     </div>
+    <div class="vitrine" data-vitrine>
+      <div class="vitrine-abas" role="tablist" aria-label="Telas de exemplo">
+        <button type="button" role="tab" id="aba-agenda" aria-controls="painel-agenda" aria-selected="true">Agenda da clínica</button>
+        <button type="button" role="tab" id="aba-vendas" aria-controls="painel-vendas" aria-selected="false" tabindex="-1">Painel de vendas</button>
+        <button type="button" role="tab" id="aba-estoque" aria-controls="painel-estoque" aria-selected="false" tabindex="-1">Estoque e pedidos</button>
+      </div>
+      <div class="janela vitrine-janela">
+        <div class="janela-barra" aria-hidden="true"><span></span></div>
+        <div class="janela-telas">
+          <div class="ativa" role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" tabindex="0"><img src="img/tela-agenda.webp" width="1600" height="1000" alt="Agenda do dia de uma clínica, com uma coluna por profissional e as confirmações pelo WhatsApp ao lado" loading="lazy" decoding="async"></div>
+          <div role="tabpanel" id="painel-vendas" aria-labelledby="aba-vendas" tabindex="0"><img src="img/tela-vendas.webp" width="1600" height="1000" alt="Painel de vendas com faturamento do mês, meta, margem e ranking de produtos" loading="lazy" decoding="async"></div>
+          <div role="tabpanel" id="painel-estoque" aria-labelledby="aba-estoque" tabindex="0"><img src="img/tela-estoque.webp" width="1600" height="1000" alt="Lista de pedidos com status e alerta de estoque baixo" loading="lazy" decoding="async"></div>
+        </div>
+        <button type="button" class="pausa" data-pausa><svg aria-hidden="true" focusable="false"><use href="#i-pausa"></use></svg><span>Pausar</span></button>
+      </div>
+      <div class="celular vitrine-celular">
+        <img src="img/tela-app-celular.webp" width="780" height="1688" alt="Aplicativo do vendedor no celular, com a meta do mês e a rota de visitas do dia" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <p class="legenda">Telas ilustrativas, com dados fictícios.</p>
+  </div>
+</section>
+
+<section class="area area-automacao" id="automacao" aria-labelledby="t-automacao">
+  <div class="envoltorio area-lado">
+    <div class="area-texto">
+      <h2 id="t-automacao">Automação e WhatsApp</h2>
+      <p class="area-frase">O WhatsApp confirma, lembra e atende sozinho, e passa para uma pessoa quando precisa.</p>
+      <ul class="etiquetas">
+        <li>Confirmação de consultas</li>
+        <li>Lembretes e cobranças</li>
+        <li>Pedidos pelo chatbot</li>
+        <li>Integração entre programas</li>
+      </ul>
+      <p class="legenda">Feito com a API oficial do WhatsApp. Conversas ilustrativas.</p>
+    </div>
+    <div class="dupla">
+      <div class="celular">
+        <img src="img/tela-whats-consulta.webp" width="780" height="1688" alt="Conversa de WhatsApp: a clínica lembra a consulta, o paciente confirma com um toque e recebe a resposta automática" loading="lazy" decoding="async">
+      </div>
+      <div class="celular">
+        <img src="img/tela-whats-pedido.webp" width="780" height="1688" alt="Conversa de WhatsApp: o cliente faz o pedido pelo chatbot e recebe o resumo com o total" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="area area-sites" id="sites" aria-labelledby="t-sites">
+  <div class="envoltorio area-lado invertido">
+    <div class="cascata">
+      <div class="janela cascata-janela">
+        <div class="janela-barra" aria-hidden="true"><span></span></div>
+        <img src="img/tela-site-loja.webp" width="1600" height="1000" alt="Catálogo online de uma loja de peças, com os produtos em imagens 3D" loading="lazy" decoding="async">
+      </div>
+      <div class="notebook cascata-notebook">
+        <div class="notebook-tela">
+          <img src="img/tela-site-restaurante.webp" width="1600" height="1000" alt="Site de um restaurante com horário de funcionamento e o cardápio do dia" loading="lazy" decoding="async">
+        </div>
+        <div class="notebook-base"></div>
+      </div>
+      <div class="celular cascata-celular">
+        <img src="img/tela-site-clinica-celular.webp" width="780" height="1688" alt="Site de uma clínica aberto no celular, com os próximos horários livres para agendar" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="area-texto">
+      <h2 id="t-sites">Sites e páginas</h2>
+      <p class="area-frase">Rápidos, bons no celular e prontos para o Google encontrar.</p>
+      <ul class="etiquetas">
+        <li>Site da empresa</li>
+        <li>Catálogo online</li>
+        <li>Cardápio digital</li>
+        <li>Página de campanha</li>
+      </ul>
+      <p class="legenda">Sites ilustrativos, de empresas fictícias.</p>
+    </div>
+  </div>
+</section>
+
+<section class="area area-3d" id="modelagem-3d" aria-labelledby="t-3d">
+  <div class="envoltorio">
+    <div class="area-cabeca">
+      <h2 id="t-3d">Modelagem e imagens 3D</h2>
+      <div>
+        <p class="area-frase">Qualquer tema, sob encomenda: o projeto pronto antes da obra, o produto em todas as cores e objetos para jogos.</p>
+        <ul class="etiquetas">
+          <li>Móveis planejados</li>
+          <li>Fachadas</li>
+          <li>Produtos</li>
+          <li>Jogos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <figure class="sangria">
+    <img src="img/3d-cozinha.webp" width="1920" height="1080" alt="Cozinha planejada em 3D com armários verde-sálvia, bancada clara, torre de carvalho com forno embutido e ilha com banquetas" loading="lazy" decoding="async">
+    <figcaption>Cozinha planejada, antes de construir.</figcaption>
+  </figure>
+  <div class="galeria-3d">
+    <figure>
+      <img src="img/3d-produto.webp" width="1600" height="900" alt="Peça industrial azul em 3D, um mancal com rolamento e eixo, em fundo de estúdio" loading="lazy" decoding="async">
+      <figcaption>Produto para catálogo</figcaption>
+    </figure>
+    <figure>
+      <img src="img/3d-produto-cores.webp" width="1600" height="900" alt="A mesma peça em 3D em três cores: verde, azul e laranja" loading="lazy" decoding="async">
+      <figcaption>A mesma peça em várias cores</figcaption>
+    </figure>
+  </div>
+  <figure class="antes-depois" data-antes-depois>
+    <div class="antes-depois-quadro">
+      <img src="img/3d-jogo.webp" width="1920" height="1080" alt="Pacote de objetos 3D para jogo com tema de rua brasileira: barraca de feira, carrinho de pipoca, churrasqueira, mesa de bar e mais" loading="lazy" decoding="async">
+      <div class="antes-depois-malha">
+        <img src="img/3d-jogo-malha.webp" width="1920" height="1080" alt="Os mesmos objetos mostrando a malha 3D" loading="lazy" decoding="async">
+      </div>
+      <span class="antes-depois-rotulo esquerda" aria-hidden="true">Malha</span>
+      <span class="antes-depois-rotulo direita" aria-hidden="true">Pronto</span>
+      <span class="antes-depois-linha" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Comparar a malha 3D com a imagem pronta">
+    </div>
+    <figcaption>Objetos para jogos: arraste para ver a malha.</figcaption>
+  </figure>
+  <p class="envoltorio legenda">Imagens modeladas e renderizadas em 3D, sem fotografia. Nomes nas cenas são fictícios.</p>
+</section>
+
+<section class="secao" id="como-funciona" aria-labelledby="t-como">
+  <div class="envoltorio">
+    <h2 id="t-como" class="como-titulo">Como funciona</h2>
     <ol class="passos">
-      <li>
-        <h3>Você conta o que precisa</h3>
-        <p>Mande uma mensagem dizendo o que toma tempo hoje ou o que você quer ter. Pode ser em poucas linhas.</p>
-      </li>
-      <li>
-        <h3>Recebe uma proposta</h3>
-        <p>Depois de algumas perguntas, enviamos por escrito o que entra, o prazo e o valor. O orçamento é sem compromisso.</p>
-      </li>
-      <li>
-        <h3>Acompanha a construção</h3>
-        <p>O trabalho é feito em etapas, e cada parte pronta é mostrada funcionando para você testar e pedir ajustes.</p>
-      </li>
-      <li>
-        <h3>Começa a usar</h3>
-        <p>Entregamos com um guia de uso. Depois da entrega, seguimos disponíveis para correções e melhorias.</p>
-      </li>
+      <li><h3>Você conta o que precisa</h3><p>Pelo WhatsApp ou e-mail, em poucas linhas.</p></li>
+      <li><h3>Recebe a proposta</h3><p>Por escrito: o que entra, prazo e valor.</p></li>
+      <li><h3>Acompanha cada etapa</h3><p>Testa cada parte pronta e pede ajustes.</p></li>
+      <li><h3>Começa a usar</h3><p>Com guia de uso e suporte depois.</p></li>
     </ol>
-    <p class="condicoes"><strong>Pagamento por Pix.</strong> As condições de cada projeto ficam combinadas na proposta, antes de começar.</p>
-  </div>
-</section>
-
-<section class="secao" id="imagens-3d" aria-labelledby="t-3d">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-3d">Exemplos de modelagem 3D</h2>
-      <p>Para marcenarias, arquitetos, construtoras, comunicação visual e indústrias: a imagem do projeto pronta antes da obra, e o produto em várias cores sem precisar fotografar cada versão.</p>
-    </div>
-    <div class="galeria">
-      <figure>
-        <img src="img/3d-cozinha.webp" width="1600" height="900" alt="Cozinha planejada em 3D com armários verde-sálvia, bancada clara, torre de carvalho com forno embutido e ilha com banquetas" loading="lazy">
-        <figcaption><strong>Cozinha planejada.</strong> Para marcenarias e lojas de planejados apresentarem o projeto ao cliente.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/3d-fachada.webp" width="1600" height="900" alt="Fachada em 3D de um prédio comercial de dois andares com uma padaria no térreo, letreiro iluminado e mesas na calçada" loading="lazy">
-        <figcaption><strong>Fachada comercial.</strong> Letreiro, marquise e vitrine antes da obra.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/3d-produto.webp" width="1600" height="900" alt="Peça industrial azul em 3D, um mancal com rolamento e eixo de metal, em fundo cinza de estúdio" loading="lazy">
-        <figcaption><strong>Produto industrial.</strong> Para catálogo, site e ficha técnica.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/3d-produto-cores.webp" width="1600" height="900" alt="A mesma peça industrial em 3D em três cores lado a lado: verde, azul e laranja" loading="lazy">
-        <figcaption><strong>Variações de cor.</strong> A mesma peça em várias cores e acabamentos.</figcaption>
-      </figure>
-    </div>
-    <p class="nota-3d">Imagens modeladas e renderizadas em 3D, sem fotografia. Nomes e textos que aparecem nas cenas são fictícios.</p>
   </div>
 </section>
 
@@ -245,7 +283,7 @@
     <div class="contato-grade">
       <div>
         <h2 id="t-contato">Conte o que você precisa</h2>
-        <p class="contato-texto">Mande uma mensagem com o que você quer resolver. Respondemos por escrito com as perguntas que faltarem e, depois, com um orçamento sem compromisso.</p>
+        <p class="contato-texto">Respondemos por escrito, com um orçamento sem compromisso.</p>
       </div>
       <div class="contato-canais">
         <a class="botao claro" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Mandar mensagem no WhatsApp</a>
@@ -254,8 +292,12 @@
       </div>
     </div>
     <div class="rodape">
-      <p>Navo Software. Tecnologia que leva sua empresa adiante.</p>
-      <p>João Vítor Spessatto, fundador. 2026. Imagens 3D: produção própria.</p>
+      <a class="marca" href="index.html">
+        <svg class="marca-icone" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-navo"></use></svg>
+        <span class="marca-nome">navo</span>
+        <span class="marca-sub">Software</span>
+      </a>
+      <p>João Vítor Spessatto, fundador. 2026.</p>
     </div>
   </div>
 </footer>
@@ -271,7 +313,85 @@
     itens.forEach(function (i) { i.isIntersecting ? naTela.add(i.target) : naTela.delete(i.target); });
     botao.classList.toggle("visivel", naTela.size === 0);
   });
-  document.querySelectorAll(".abertura .acoes, .contato").forEach(function (el) { obs.observe(el); });
+  document.querySelectorAll(".hero .acoes, .contato").forEach(function (el) { obs.observe(el); });
+})();
+
+// Botão Pausar/Continuar: troca o texto e o ícone.
+function rotuloPausa(b, pausado) {
+  b.querySelector("span").textContent = pausado ? "Continuar" : "Pausar";
+  b.querySelector("use").setAttribute("href", pausado ? "#i-tocar" : "#i-pausa");
+}
+
+// Topo: as 3 telas do notebook trocam uma vez só (15 s). O botão pausa e continua; some quando a troca termina.
+(function () {
+  var t = document.querySelector(".troca"), b = document.querySelector("[data-pausa-hero]");
+  if (!t || !b) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { b.hidden = true; return; }
+  // Quando a troca termina, o botão some; se o foco estiver nele, espera o foco sair para não deixar a pessoa sem lugar na página.
+  var fim = false;
+  t.querySelector("img:last-child").addEventListener("animationend", function () { fim = true; if (document.activeElement !== b) b.hidden = true; });
+  b.addEventListener("blur", function () { if (fim) b.hidden = true; });
+  b.addEventListener("click", function () { rotuloPausa(b, t.classList.toggle("pausada")); });
+})();
+
+// Abas das telas de sistema: troca sozinha a cada 6 s enquanto estão na tela.
+// Para de vez quando a pessoa usa as abas (clique, toque, teclado) ou o botão Pausar; com o mouse em cima, espera.
+(function () {
+  var v = document.querySelector("[data-vitrine]");
+  if (!v) return;
+  var abas = [].slice.call(v.querySelectorAll('[role="tab"]'));
+  var b = v.querySelector("[data-pausa]");
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var atual = 0, timer = null, visivel = false, mouse = false;
+  function mostrar(n, foco) {
+    atual = (n + abas.length) % abas.length;
+    abas.forEach(function (a, i) {
+      var sel = i === atual;
+      a.setAttribute("aria-selected", sel);
+      a.tabIndex = sel ? 0 : -1;
+      document.getElementById(a.getAttribute("aria-controls")).classList.toggle("ativa", sel);
+    });
+    if (foco) abas[atual].focus();
+  }
+  function parar() { clearInterval(timer); timer = null; }
+  function talvezIniciar() {
+    if (!timer && visivel && !mouse && v.dataset.parado !== "1") timer = setInterval(function () { mostrar(atual + 1); }, 6000);
+  }
+  function pararDeVez() { v.dataset.parado = "1"; parar(); if (b) rotuloPausa(b, true); }
+  function continuar() { v.dataset.parado = "0"; if (b) rotuloPausa(b, false); talvezIniciar(); }
+  abas.forEach(function (a, i) {
+    a.addEventListener("click", function () { mostrar(i); });
+    a.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { mostrar(atual + 1, true); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { mostrar(atual - 1, true); e.preventDefault(); }
+    });
+  });
+  var lista = v.querySelector('[role="tablist"]');
+  ["click", "keydown", "focusin", "touchstart"].forEach(function (ev) { lista.addEventListener(ev, pararDeVez, { passive: true }); });
+  v.querySelector(".janela-telas").addEventListener("focusin", pararDeVez);
+  if (calmo || !("IntersectionObserver" in window)) { if (b) b.hidden = true; return; }
+  if (b) b.addEventListener("click", function () { if (v.dataset.parado === "1") continuar(); else pararDeVez(); });
+  v.addEventListener("mouseenter", function () { mouse = true; parar(); });
+  v.addEventListener("mouseleave", function () { mouse = false; talvezIniciar(); });
+  new IntersectionObserver(function (itens) {
+    itens.forEach(function (i) {
+      visivel = i.isIntersecting;
+      if (visivel) talvezIniciar(); else parar();
+    });
+  }).observe(v);
+})();
+
+// Antes e depois (malha x imagem pronta)
+(function () {
+  var c = document.querySelector("[data-antes-depois]");
+  if (!c) return;
+  var r = c.querySelector('input[type="range"]');
+  function pos() {
+    c.style.setProperty("--pos", r.value + "%");
+    r.setAttribute("aria-valuetext", "Malha 3D em " + r.value + "% da imagem, pronto no resto");
+  }
+  r.addEventListener("input", pos);
+  pos();
 })();
 </script>
 </body>

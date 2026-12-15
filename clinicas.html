@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO (Dev). Endereço do site: rodar _ferramentas/endereco.mjs <url> quando existir. -->
 <title>Sistemas para clínicas e consultórios | Navo Software</title>
-<meta name="description" content="Repasse médico, glosas, estoque de injetáveis, números para os sócios e WhatsApp. Sistemas sob medida que funcionam junto com o prontuário que a clínica já usa.">
+<meta name="description" content="Repasse médico, glosas de convênios, agenda e WhatsApp. Sistemas sob medida que funcionam junto com o prontuário que a clínica já usa.">
 <link rel="canonical" href="https://navosoftware.github.io/clinicas.html">
 <meta property="og:url" content="https://navosoftware.github.io/clinicas.html">
 <meta name="robots" content="index, follow">
@@ -42,7 +42,7 @@
 <link rel="preload" href="fontes/manrope-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
-<script>if ("IntersectionObserver" in window) document.documentElement.classList.add("js-flutuante");</script>
+<script>document.documentElement.classList.add("js");if ("IntersectionObserver" in window) document.documentElement.classList.add("js-flutuante");</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,6 +50,7 @@
   <symbol id="i-whats" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
 </svg>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
 
 <header class="topo">
   <div class="envoltorio">
@@ -59,11 +60,11 @@
       <span class="marca-sub">Software</span>
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="index.html#areas">Áreas</a>
-      <a href="clinicas.html" aria-current="page">Clínicas</a>
-      <a class="so-desktop" href="index.html#como-funciona">Como funciona</a>
-      <a href="index.html#imagens-3d">3D</a>
-      <a href="#contato">Contato</a>
+      <a href="index.html#software">Software</a>
+      <a href="index.html#automacao">WhatsApp</a>
+      <a href="index.html#sites">Sites</a>
+      <a href="index.html#modelagem-3d">3D</a>
+      <a class="so-desktop" href="clinicas.html" aria-current="page">Clínicas</a>
       <a class="botao pequeno" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento">Pedir orçamento</a>
     </nav>
   </div>
@@ -71,152 +72,106 @@
 
 <main id="conteudo">
 
-<section class="abertura" id="inicio" aria-labelledby="t-inicio">
-  <div class="envoltorio">
-    <div>
-      <h1 id="t-inicio">O prontuário fica onde está. Nós cuidamos do que fica em volta dele.</h1>
-      <p class="abertura-texto">A agenda e o prontuário continuam no sistema que a clínica já usa. Nós fazemos as partes que ele não cobre bem: o repasse dos médicos, as glosas dos convênios, o estoque de injetáveis, os números para os sócios e o atendimento no WhatsApp.</p>
+<section class="hero" id="inicio" aria-labelledby="t-inicio">
+  <div class="envoltorio hero-grade">
+    <div class="hero-texto">
+      <h1 id="t-inicio">O prontuário fica onde está. Nós cuidamos do resto.</h1>
+      <p class="hero-linha">Repasse, glosas, agenda e WhatsApp, ao lado do sistema que a clínica já usa.</p>
       <div class="acoes">
         <a class="botao whats" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Pedir orçamento pelo WhatsApp</a>
-        <span class="alternativa">ou escreva para <a href="mailto:jvcaussi@gmail.com">jvcaussi@gmail.com</a></span>
+        <span class="alternativa">ou <a href="mailto:jvcaussi@gmail.com">jvcaussi@gmail.com</a></span>
       </div>
-      <p class="nota">Orçamento sem compromisso. Pagamento por Pix.</p>
     </div>
-    <nav class="indice" aria-labelledby="t-indice">
-      <p class="indice-titulo" id="t-indice">Nesta página</p>
-      <ol>
-        <li><a href="#o-que-resolve">O que dá para resolver<small>Repasse, glosas, estoque, sócios e WhatsApp</small></a></li>
-        <li><a href="#como-se-liga">Como se liga ao seu sistema<small>Sem trocar a agenda nem o prontuário</small></a></li>
-        <li><a href="#consultorio">Consultório pequeno<small>Para o médico com uma secretária</small></a></li>
-        <li><a href="#dados">Dados de saúde<small>Como os dados ficam protegidos</small></a></li>
-        <li><a href="#como-comeca">Como começa<small>Do primeiro contato à proposta</small></a></li>
-      </ol>
-    </nav>
-  </div>
-</section>
-
-<section class="secao" id="o-que-resolve" aria-labelledby="t-resolve">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-resolve">O que dá para resolver</h2>
-      <p>Cada clínica tem as suas regras. O sistema é feito para elas, em vez de a clínica se adaptar a um programa pronto.</p>
-    </div>
-    <div class="servicos-menores">
-      <article aria-labelledby="t-repasse">
-        <h3 id="t-repasse">Repasse médico</h3>
-        <p><strong>Hoje:</strong> cada médico tem uma regra (percentual, valor fixo, por convênio, por procedimento) e alguém refaz tudo em planilha no fim do mês.</p>
-        <p><strong>Com o sistema:</strong> as regras ficam cadastradas, o extrato de cada médico sai pronto e o fechamento usa a data do atendimento.</p>
-      </article>
-      <article aria-labelledby="t-glosas">
-        <h3 id="t-glosas">Convênios e glosas</h3>
-        <p><strong>Hoje:</strong> ninguém sabe ao certo quanto foi glosado, por qual motivo e o que ainda dá para recorrer.</p>
-        <p><strong>Com o sistema:</strong> o demonstrativo do convênio entra no sistema, as glosas aparecem por motivo e o prazo de recurso gera aviso antes de vencer.</p>
-      </article>
-      <article aria-labelledby="t-estoque">
-        <h3 id="t-estoque">Estoque de materiais e injetáveis</h3>
-        <p><strong>Hoje:</strong> lote e validade ficam em caderno ou planilha, longe da agenda.</p>
-        <p><strong>Com o sistema:</strong> entrada e saída com lote, validade e volume aplicado, e aviso de vencimento e de estoque baixo.</p>
-      </article>
-      <article aria-labelledby="t-socios">
-        <h3 id="t-socios">Números para os sócios</h3>
-        <p><strong>Hoje:</strong> o relatório pronto mostra o genérico.</p>
-        <p><strong>Com o sistema:</strong> faturamento e margem por médico, por convênio e por procedimento, mês a mês, e quanto foi glosado e recuperado.</p>
-      </article>
-      <article aria-labelledby="t-whats">
-        <h3 id="t-whats">Atendimento no WhatsApp</h3>
-        <p><strong>Hoje:</strong> a recepção confirma as consultas uma por uma, no WhatsApp ou por telefone.</p>
-        <p><strong>Com o sistema:</strong> confirmação e lembrete pelo WhatsApp oficial, com opção de remarcar, e a lista de faltas do mês.</p>
-      </article>
+    <div class="palco">
+      <div class="janela palco-fundo">
+        <div class="janela-barra" aria-hidden="true"><span></span></div>
+        <img src="img/tela-glosas.webp" width="1600" height="1000" alt="Tela de glosas dos convênios, separadas por motivo e com o prazo de recurso" fetchpriority="high">
+      </div>
+      <div class="notebook palco-notebook">
+        <div class="notebook-tela">
+          <img src="img/tela-repasse.webp" width="1600" height="1000" alt="Tela de repasse médico com o extrato do mês de cada profissional">
+        </div>
+        <div class="notebook-base"></div>
+      </div>
+      <div class="celular palco-celular">
+        <img src="img/tela-whats-consulta.webp" width="780" height="1688" alt="Conversa de WhatsApp com lembrete e confirmação de consulta">
+      </div>
     </div>
   </div>
 </section>
 
-<section class="secao faixa" id="como-se-liga" aria-labelledby="t-liga">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-liga">Como se liga ao sistema que vocês já usam</h2>
-      <p>Ninguém precisa trocar de programa nem reaprender o sistema principal. O módulo novo trabalha ao lado dele.</p>
+<section class="area area-software" id="repasse" aria-labelledby="t-repasse">
+  <div class="envoltorio area-lado">
+    <div class="area-texto">
+      <h2 id="t-repasse">Repasse médico</h2>
+      <p class="area-frase">As regras de cada médico ficam cadastradas e o extrato do mês sai pronto, sem planilha.</p>
+      <ul class="etiquetas">
+        <li>Regra por médico e convênio</li>
+        <li>Extrato pronto</li>
+        <li>Números para os sócios</li>
+      </ul>
     </div>
+    <div class="janela">
+      <div class="janela-barra" aria-hidden="true"><span></span></div>
+      <img src="img/tela-repasse.webp" width="1600" height="1000" alt="Fechamento do repasse do mês, com o total de cada profissional e o detalhe por convênio" decoding="async">
+    </div>
+  </div>
+</section>
+
+<section class="area area-glosas" id="glosas" aria-labelledby="t-glosas">
+  <div class="envoltorio area-lado invertido">
+    <div class="janela">
+      <div class="janela-barra" aria-hidden="true"><span></span></div>
+      <img src="img/tela-glosas.webp" width="1600" height="1000" alt="Painel de glosas por convênio e por motivo, com aviso do prazo de recurso" loading="lazy" decoding="async">
+    </div>
+    <div class="area-texto">
+      <h2 id="t-glosas">Convênios e glosas</h2>
+      <p class="area-frase">Quanto foi glosado, por qual motivo e o que ainda dá para recorrer, com aviso antes do prazo.</p>
+      <ul class="etiquetas">
+        <li>Glosas por motivo</li>
+        <li>Prazo de recurso</li>
+        <li>Padrão TISS</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="area area-automacao" id="agenda" aria-labelledby="t-agenda">
+  <div class="envoltorio area-lado">
+    <div class="area-texto">
+      <h2 id="t-agenda">Agenda e WhatsApp</h2>
+      <p class="area-frase">O paciente confirma com um toque e a recepção vê na agenda quem vem, quem remarcou e quem faltou.</p>
+      <ul class="etiquetas">
+        <li>Confirmação e lembrete</li>
+        <li>Fila de retornos</li>
+        <li>Lista de faltas</li>
+      </ul>
+      <p class="legenda">Também em versão menor, para o consultório com uma secretária.</p>
+    </div>
+    <div class="combo">
+      <div class="notebook">
+        <div class="notebook-tela">
+          <img src="img/tela-agenda.webp" width="1600" height="1000" alt="Agenda do dia da clínica com as confirmações pelo WhatsApp ao lado" loading="lazy" decoding="async">
+        </div>
+        <div class="notebook-base"></div>
+      </div>
+      <div class="celular combo-celular">
+        <img src="img/tela-whats-consulta.webp" width="780" height="1688" alt="Conversa de WhatsApp em que o paciente confirma a consulta" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="dados" aria-labelledby="t-dados">
+  <div class="envoltorio">
+    <h2 id="t-dados" class="como-titulo">Dados de saúde tratados com cuidado</h2>
     <ul class="passos sem-numero">
-      <li>
-        <h3>Sem trocar nada</h3>
-        <p>A agenda e o prontuário continuam onde estão, com os mesmos acessos de hoje.</p>
-      </li>
-      <li>
-        <h3>Pela planilha exportada</h3>
-        <p>Quase todo sistema de clínica exporta uma planilha. O módulo lê essa planilha todo dia ou toda semana.</p>
-      </li>
-      <li>
-        <h3>Pela integração, quando existe</h3>
-        <p>Se o sistema oferece integração no plano que a clínica contratou, usamos a integração.</p>
-      </li>
-      <li>
-        <h3>Convênios pelo padrão TISS</h3>
-        <p>Os demonstrativos dos convênios seguem o padrão da ANS, e o sistema lê esse padrão.</p>
-      </li>
+      <li><h3>Hospedagem no Brasil</h3><p>Com cópia de segurança diária.</p></li>
+      <li><h3>Cada um com seu login</h3><p>A recepção não vê repasse; o médico vê só o próprio.</p></li>
+      <li><h3>Registro de acessos</h3><p>Fica guardado quem viu e quem mudou cada dado.</p></li>
+      <li><h3>WhatsApp oficial</h3><p>Só para quem aceitou, sem informação clínica.</p></li>
     </ul>
-    <p class="condicoes"><strong>O que fica de fora:</strong> prontuário eletrônico, receita digital, emissão de nota fiscal, envio do faturamento ao convênio e telemedicina. Isso continua no sistema que a clínica já usa.</p>
-  </div>
-</section>
-
-<section class="secao" id="consultorio" aria-labelledby="t-consultorio">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-consultorio">Consultório pequeno</h2>
-      <p>Para o médico que trabalha com uma secretária, uma versão menor, pensada para tirar trabalho repetido do dia dela.</p>
-    </div>
-    <ul class="lista-itens">
-      <li><strong>Confirmação e lembrete:</strong> as consultas confirmadas pelo WhatsApp, sem mandar mensagem uma por uma.</li>
-      <li><strong>Fila de retornos:</strong> o paciente que deve voltar em 30, 90 ou 180 dias recebe o aviso na data, e a secretária também.</li>
-      <li><strong>Recibos do dia:</strong> a lista do que foi pago, com os dados prontos para lançar no Receita Saúde.</li>
-      <li><strong>Caixa do dia e resumo do mês:</strong> Pix, cartão, dinheiro e convênio separados, com um resumo para o médico e para o contador.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="secao faixa" id="dados" aria-labelledby="t-dados">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-dados">Dados de saúde tratados com cuidado</h2>
-      <p>Dado de saúde é dado sensível na LGPD. O cuidado com ele faz parte do projeto desde o primeiro dia.</p>
-    </div>
-    <ul class="lista-itens">
-      <li><strong>Hospedagem no Brasil:</strong> em data center de São Paulo, com cópia de segurança diária.</li>
-      <li><strong>Contas no nome da clínica:</strong> a clínica é dona dos dados e não fica presa a nós.</li>
-      <li><strong>Cada pessoa com o seu login:</strong> cada um vê só o que precisa. A recepção não vê repasse, e o médico vê só o próprio.</li>
-      <li><strong>Registro de acessos:</strong> fica guardado quem viu e quem mudou cada informação.</li>
-      <li><strong>Só o necessário:</strong> os módulos financeiros não usam diagnóstico nem prontuário.</li>
-      <li><strong>WhatsApp só pela API oficial:</strong> apenas para quem aceitou receber, e sem informação clínica na mensagem.</li>
-      <li><strong>Tudo combinado por escrito:</strong> quais dados, para quê, onde ficam e como são devolvidos no fim do contrato.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="secao" id="como-comeca" aria-labelledby="t-comeca">
-  <div class="envoltorio">
-    <div class="secao-cabeca">
-      <h2 id="t-comeca">Como começa</h2>
-      <p>Tudo por escrito, pelo WhatsApp ou por e-mail, no horário que for melhor para a clínica.</p>
-    </div>
-    <ol class="passos">
-      <li>
-        <h3>Você conta como é hoje</h3>
-        <p>O que ainda fecha em planilha e o que dá mais trabalho no fim do mês. Poucas linhas bastam.</p>
-      </li>
-      <li>
-        <h3>Recebe uma proposta</h3>
-        <p>Por escrito, com o que entra, o prazo e o valor. O orçamento é sem compromisso.</p>
-      </li>
-      <li>
-        <h3>Começa por um módulo</h3>
-        <p>O que mais pesa hoje. Os outros entram depois, se fizer sentido para a clínica.</p>
-      </li>
-      <li>
-        <h3>Usa e ajusta</h3>
-        <p>Cada parte pronta é mostrada funcionando para a equipe testar e pedir ajustes antes da entrega.</p>
-      </li>
-    </ol>
-    <p class="condicoes"><strong>Pagamento por Pix.</strong> As condições ficam combinadas na proposta, antes de começar.</p>
+    <p class="legenda">Prontuário, receita e nota fiscal continuam no sistema que a clínica já usa. Telas ilustrativas, com dados fictícios.</p>
   </div>
 </section>
 
@@ -227,7 +182,7 @@
     <div class="contato-grade">
       <div>
         <h2 id="t-contato">Conte como é na sua clínica</h2>
-        <p class="contato-texto">Mande uma mensagem com o que hoje toma mais tempo. Respondemos por escrito com as perguntas que faltarem e, depois, com um orçamento sem compromisso.</p>
+        <p class="contato-texto">Diga o que hoje toma mais tempo. Respondemos por escrito, com um orçamento sem compromisso.</p>
       </div>
       <div class="contato-canais">
         <a class="botao claro" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Mandar mensagem no WhatsApp</a>
@@ -236,15 +191,19 @@
       </div>
     </div>
     <div class="rodape">
-      <p>Navo Software. João Vítor Spessatto, fundador. 2026.</p>
-      <p><a href="index.html">Todas as áreas</a></p>
+      <a class="marca" href="index.html">
+        <svg class="marca-icone" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-navo"></use></svg>
+        <span class="marca-nome">navo</span>
+        <span class="marca-sub">Software</span>
+      </a>
+      <p>João Vítor Spessatto, fundador. 2026. <a href="index.html">Todas as áreas</a></p>
     </div>
   </div>
 </footer>
 
 <a class="whats-flutuante" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento" aria-label="Pedir orçamento pelo WhatsApp"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Orçamento</a>
 <script>
-// Botão flutuante do WhatsApp (celular): aparece só quando o botão do topo e o contato do rodapé saem da tela.
+// Botão flutuante do WhatsApp (celular): aparece só quando o botão da abertura e o contato do rodapé saem da tela.
 (function () {
   var botao = document.querySelector(".whats-flutuante");
   if (!botao || !("IntersectionObserver" in window)) return;
@@ -253,7 +212,7 @@
     itens.forEach(function (i) { i.isIntersecting ? naTela.add(i.target) : naTela.delete(i.target); });
     botao.classList.toggle("visivel", naTela.size === 0);
   });
-  document.querySelectorAll(".abertura .acoes, .contato").forEach(function (el) { obs.observe(el); });
+  document.querySelectorAll(".hero .acoes, .contato").forEach(function (el) { obs.observe(el); });
 })();
 </script>
 </body>
