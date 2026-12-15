@@ -371,17 +371,42 @@ function rotuloPausa(b, pausado) {
   }).observe(v);
 })();
 
-// Antes e depois (malha x imagem pronta)
+// Antes e depois (malha x imagem pronta).
+// Mouse: clicar ou arrastar move a divisória. Toque: arrastar para o lado move; um toque leva a divisória até o ponto;
+// arrastar para cima ou para baixo rola a página (touch-action: pan-y no quadro). Teclado: setas no campo deslizante.
 (function () {
   var c = document.querySelector("[data-antes-depois]");
   if (!c) return;
-  var r = c.querySelector('input[type="range"]');
-  function pos() {
-    c.style.setProperty("--pos", r.value + "%");
-    r.setAttribute("aria-valuetext", "Malha 3D em " + r.value + "% da imagem, pronto no resto");
+  var q = c.querySelector(".antes-depois-quadro"), r = c.querySelector('input[type="range"]');
+  function aplicar(v) {
+    v = Math.max(0, Math.min(100, v));
+    q.style.setProperty("--pos", v + "%");
+    r.value = Math.round(v);
+    r.setAttribute("aria-valuetext", "Malha 3D em " + Math.round(v) + "% da imagem, pronto no resto");
   }
-  r.addEventListener("input", pos);
-  pos();
+  function noPonto(e) { var b = q.getBoundingClientRect(); return (e.clientX - b.left) / b.width * 100; }
+  var ativo = null, inicioX = 0, arrastando = false;
+  q.addEventListener("pointerdown", function (e) {
+    if (ativo !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
+    ativo = e.pointerId; inicioX = e.clientX; arrastando = false;
+    try { q.setPointerCapture(e.pointerId); } catch (x) {}
+    if (e.pointerType === "mouse") { e.preventDefault(); arrastando = true; aplicar(noPonto(e)); }
+  });
+  q.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== ativo) return;
+    if (!arrastando && Math.abs(e.clientX - inicioX) > 3) arrastando = true;
+    if (arrastando) aplicar(noPonto(e));
+  });
+  q.addEventListener("pointerup", function (e) {
+    if (e.pointerId !== ativo) return;
+    if (!arrastando) aplicar(noPonto(e));
+    ativo = null;
+  });
+  // O navegador cancela o ponteiro quando o gesto vira rolagem: a divisória fica onde estava.
+  q.addEventListener("pointercancel", function (e) { if (e.pointerId === ativo) ativo = null; });
+  q.addEventListener("lostpointercapture", function (e) { if (e.pointerId === ativo) ativo = null; });
+  r.addEventListener("input", function () { aplicar(+r.value); });
+  aplicar(+r.value);
 })();
 </script>
 </body>

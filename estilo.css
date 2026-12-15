@@ -224,17 +224,19 @@ figure { margin: 0; }
 
 .antes-depois { max-width: var(--largura); margin: clamp(3rem, 6vw, 5rem) auto 0; padding: 0 var(--margem); }
 .antes-depois figcaption { padding-left: 0; padding-right: 0; }
-.antes-depois-quadro { --pos: 50%; position: relative; border-radius: 8px; overflow: hidden; background: #16213a; }
-.antes-depois-quadro img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+/* Arrasto por Pointer Events no quadro: pan-y deixa o gesto vertical rolar a página e o horizontal mover a divisória. */
+.antes-depois-quadro { --pos: 50%; position: relative; border-radius: 8px; overflow: hidden; background: #16213a; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.antes-depois-quadro img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
 .antes-depois-malha { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .antes-depois-malha img { height: 100%; }
 .antes-depois-linha { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-.antes-depois-linha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 2.9rem; height: 2.9rem; transform: translate(-50%, -50%); border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312213d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6 3 12l6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 1.4rem no-repeat; box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .35); }
+.antes-depois-linha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 3rem; height: 3rem; transform: translate(-50%, -50%); border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312213d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6 3 12l6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 1.4rem no-repeat; box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .35); }
 .antes-depois-quadro:has(input:focus-visible) .antes-depois-linha::after { outline: 3px solid var(--verde); outline-offset: 3px; }
 .antes-depois-rotulo { position: absolute; top: 1rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(11, 21, 39, .8); color: #fff; font-size: .82rem; font-weight: 600; pointer-events: none; }
 .antes-depois-rotulo.esquerda { left: 1rem; }
 .antes-depois-rotulo.direita { right: 1rem; }
-.antes-depois input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+/* O campo deslizante fica só para teclado e leitor de tela; o toque e o mouse vão para o quadro. */
+.antes-depois input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .area-3d > .legenda { margin-top: clamp(2rem, 4vw, 3rem); }
 
 /* Seções simples */
