@@ -246,9 +246,9 @@ function estoquePC(s) {
   if (s.menu === 'pedidos') {
     const baixos = c.produtos.filter((p) => p.baixo).sort((a, b) => a.qtd / a.min - b.qtd / b.min);
     corpo = `<div class="d-est">
-      <div class="d-caixa d-tabela">${abasSt(s, c, 'd-abas-st')}
+      <div class="d-caixa d-tabela"><div class="d-faixa">${abasSt(s, c, 'd-abas-st')}<button type="button" class="d-mais" tabindex="-1" aria-hidden="true" data-mais>${ic('dir')}</button></div>
         ${c.pedidos.length ? `<table class="d-tab d-tab-ped"><thead><tr><th>Pedido</th><th>Cliente</th><th>Status</th></tr></thead><tbody>
-          ${c.pedidos.map((p) => `<tr><td class="d-forte">#${p.n}</td><td><span class="d-corta">${p.cli}</span><small class="d-sub d-corta">${p.cid} · ${cent(p.val)}</small></td><td>${selSt(p)}</td></tr>`).join('')}
+          ${c.pedidos.map((p) => `<tr><td class="d-forte">#${p.n}</td><td><span class="d-corta">${p.cli}</span><small class="d-sub d-cid"><span>${p.cid}</span><span>${cent(p.val)}</span></small></td><td>${selSt(p)}</td></tr>`).join('')}
         </tbody></table>` : vazio(s, 'pedido')}
       </div>
       <div class="d-caixa"><div class="d-caixa-cab"><strong>Estoque baixo</strong>${c.baixos ? `<span class="d-etq d-ruim">${c.baixos} ${c.baixos === 1 ? 'item' : 'itens'}</span>` : '<span class="d-etq d-ok">Tudo pedido</span>'}</div>
@@ -415,7 +415,7 @@ const CSS = `
 .d-pe{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px 4px 0;border-top:1px solid rgba(127,137,155,.22);font:600 13px/1.25 var(--sans);color:var(--d-lado-forte)}
 .d-av{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--c-esc);color:#fff;font:600 13px var(--sans)}
 .d-lado-tit{margin:12px 8px 4px;font:600 13px var(--sans);color:var(--d-mudo)}
-.d-corpo{display:flex;flex-direction:column;min-width:0;min-height:0}
+.d-corpo{display:flex;flex-direction:column;min-width:0;min-height:0;container:corpo/inline-size}
 .d-barra{display:flex;align-items:center;gap:12px;flex:none;height:52px;padding:0 16px;background:#fff;border-bottom:1px solid var(--d-linha)}
 .d-barra strong{font:700 16px var(--titulo);letter-spacing:-.01em;white-space:nowrap}
 .d-cont{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 16px;scrollbar-width:thin}
@@ -479,6 +479,15 @@ const CSS = `
 .d-busca:focus-within,.d-busca-cel:focus-within{outline:2px solid var(--d-foco);outline-offset:1px}
 .d-est{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;align-items:start}
 .d-abas-st{display:flex;gap:12px;padding:0 14px;border-bottom:1px solid #eceef2;overflow-x:auto;scrollbar-width:none}
+.d-abas-st::-webkit-scrollbar{display:none}
+.d-faixa{position:relative}
+.d-faixa::before,.d-faixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:34px;pointer-events:none;opacity:0;transition:opacity .2s}
+.d-faixa::before{left:0;background:linear-gradient(90deg,#fff 30%,rgba(255,255,255,0))}
+.d-faixa::after{right:0;background:linear-gradient(270deg,#fff 30%,rgba(255,255,255,0))}
+.d-faixa.d-mais-esq::before,.d-faixa.d-mais-dir::after{opacity:1}
+.d-mais{position:absolute;z-index:2;top:50%;right:4px;display:none;place-items:center;width:24px;height:24px;margin-top:-12px;padding:0;border:1px solid #dfe3ea;border-radius:50%;background:#fff;color:#4a5266;box-shadow:0 1px 3px rgba(20,30,50,.12)}
+.d-mais .d-ic{width:14px;height:14px}
+.d-faixa.d-mais-dir .d-mais{display:grid}
 .d-abas-st button{display:inline-flex;align-items:center;gap:5px;padding:10px 0 8px;border:0;border-bottom:2px solid transparent;background:none;font:500 13px var(--sans);color:#4a5266;white-space:nowrap}
 .d-abas-st button[aria-pressed="true"]{border-color:var(--c);color:var(--d-txt);font-weight:600}
 .d-abas-st b,.d-chips b{padding:0 6px;border-radius:10px;background:#eef0f4;font:600 13px/19px var(--sans)}
@@ -490,6 +499,9 @@ const CSS = `
 .d-baixo .d-etq{white-space:normal;border-radius:8px;align-items:flex-start}
 .d-corta{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d-tab-ped td:nth-child(2){max-width:0;width:100%}
+.d-cid{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0}
+.d-cid>span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-cid>span:last-child{font-weight:600;color:#384152}
 .d-caixa-cab .d-link{font-size:13px}
 .d-nivel i{background:#2c9a5b}
 .d-nivel.d-falta i{background:#d6432f}
@@ -602,6 +614,19 @@ const CSS = `
 .demo-cel-tela .d-sel-b{flex:1 1 100%}
 .demo-cel-tela .d-sel-b .d-btn{flex:1;min-height:40px;font-size:14px}
 
+/* tela do computador estreita (tablet, notebook pequeno): caixas em 2 colunas para nada cortar */
+@container corpo (max-width:600px){
+  .d-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d-linha{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d-linha>.d-caixa:first-child{grid-column:1/-1}
+  .d-linha .d-barras{height:136px}
+  .d-est{grid-template-columns:minmax(0,1fr)}
+  .d-baixos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:16px}
+  .d-baixo+.d-baixo{border-top:0}
+  .d-busca{width:auto;flex:1 1 150px;max-width:250px}
+  .d-vaga span{white-space:normal}
+}
+
 /* telas menores: o celular em destaque e um botão para ver no computador */
 @media (max-width:1020px){
   .demo-modo{display:flex;gap:.3rem;width:max-content;max-width:100%;margin:0 auto .75rem;padding:.3rem;border:1px solid var(--linha);border-radius:999px;background:#fff}
@@ -709,7 +734,9 @@ export function montar(v) {
       if (r) { el.scrollTop = r[0]; el.scrollLeft = r[1]; }
     });
     if (foco) {
-      const el = foco.k && telas[foco.t].querySelector(`[data-k="${foco.k}"]`);
+      let el = foco.k && telas[foco.t].querySelector(`[data-k="${foco.k}"]`);
+      // A seta do dia fica desativada no primeiro e no último dia: o foco vai para o dia escolhido, sem se perder.
+      if (el && el.disabled) el = telas[foco.t].querySelector(`[data-k="dia-${s.dia}"]`);
       if (el) {
         el.focus({ preventScroll: true });
         if (foco.s != null && el.setSelectionRange) try { el.setSelectionRange(foco.s, foco.e); } catch (x) { /* nada */ }
@@ -738,7 +765,17 @@ export function montar(v) {
     }
     if (trocou && pagAnterior && !calmo.matches) Object.values(telas).forEach((t) => { t.classList.remove('d-entra'); void t.offsetWidth; t.classList.add('d-entra'); clearTimeout(t._entra); t._entra = setTimeout(() => t.classList.remove('d-entra'), 400); });
     pagAnterior = pag;
+    faixas();
     if (op.k) espelhar(op.k, op.origem);
+  }
+
+  // Faixa de abas que não cabe: sombra na borda e uma setinha mostram que ela rola para o lado.
+  function faixas() {
+    raiz.querySelectorAll('.d-faixa').forEach((f) => {
+      const a = f.firstElementChild;
+      f.classList.toggle('d-mais-esq', a.scrollLeft > 2);
+      f.classList.toggle('d-mais-dir', a.scrollWidth - a.clientWidth - a.scrollLeft > 2);
+    });
   }
 
   function contar(el, de, para, f) {
@@ -756,7 +793,7 @@ export function montar(v) {
     const alvos = origem ? [origem === 'pc' ? 'cel' : 'pc'] : ['pc', 'cel'];
     for (const t of alvos) {
       const el = telas[t].querySelector(`[data-k="${k}"]`);
-      const alvo = el || telas[t].closest('.demo-cel, .notebook-tela');
+      const alvo = (el && el.closest('label')) || el || telas[t].closest('.demo-cel, .notebook-tela');
       alvo.classList.remove('d-pisca'); void alvo.offsetWidth; alvo.classList.add('d-pisca');
       setTimeout(() => alvo.classList.remove('d-pisca'), 1300);
       const sc = el && el.closest('[data-rolar]');
@@ -827,6 +864,12 @@ export function montar(v) {
   }
 
   raiz.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-mais]');
+    if (m) {
+      const a = m.parentElement.firstElementChild;
+      a.scrollBy({ left: a.clientWidth * 0.7, behavior: calmo.matches ? 'auto' : 'smooth' });
+      return;
+    }
     const b = e.target.closest('button[data-a]');
     if (!b || !raiz.contains(b) || b.disabled) return;
     const t = b.closest('[data-tela]');
@@ -835,9 +878,15 @@ export function montar(v) {
   raiz.addEventListener('input', (e) => {
     const el = e.target;
     if (el.dataset.a !== 'busca') return;
+    const origem = el.closest('[data-tela]').dataset.tela;
     st.estoque.q = el.value;
     render();
+    // Quando a pessoa para de digitar, o campo do outro lado pisca, como nas outras ações.
+    clearTimeout(raiz._busca);
+    raiz._busca = setTimeout(() => espelhar('busca', origem), 600);
   });
+  raiz.addEventListener('scroll', (e) => { if (e.target.closest && e.target.closest('.d-faixa')) faixas(); }, true);
+  if (window.ResizeObserver) new ResizeObserver(faixas).observe(telas.pc);
   raiz.addEventListener('change', (e) => {
     const el = e.target;
     if (el.dataset.a !== 'status') return;
