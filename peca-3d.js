@@ -5,6 +5,8 @@
 // "ordem" = inteiro (a menor sai primeiro; a mesma ordem sai junto) e, opcional, "nome" para a etiqueta.
 // Dá para trocar de modelo (trocar(url)): o renderer, a cena e os controles são os mesmos; cada GLB só é baixado
 // quando é escolhido e fica guardado para a próxima troca.
+// O modelo inteiro é leve. A peça selecionada aparece na janela em alta qualidade (HD), se houver o arquivo dela em
+// modelos/pecas-hd/<modelo>/ (veja "Peça em alta qualidade"); enquanto baixa, ou se falhar, fica a versão leve.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, DirectionalLight, Mesh, PlaneGeometry, ShadowMaterial,
   Box3, Sphere, Vector2, Vector3, Raycaster, ACESFilmicToneMapping, SRGBColorSpace, PCFShadowMap,
@@ -113,6 +115,7 @@ export async function montar(el, aoProgresso) {
     m.updateMatrixWorld(true);
     // Peças: nós com "explodir". O deslocamento vem no espaço do mundo e vira espaço local do pai.
     const pecas = [];
+    const nos = gltf.parser.json.nodes || [];
     m.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone();
@@ -127,6 +130,8 @@ export async function montar(el, aoProgresso) {
       p.userData.ini = p.position.clone();
       p.userData.fim = p.parent.worldToLocal(destino);
       p.userData.rotulo = String(p.userData.nome || p.userData.name || p.name || 'Peça');
+      const a = gltf.parser.associations.get(p); // nome do nó como está no arquivo (o three tira pontos e espaços de p.name)
+      p.userData.no = a && a.nodes !== undefined && nos[a.nodes] ? nos[a.nodes].name : p.name;
       p.userData.mats = [];
       p.traverse((x) => { if (x.isMesh) p.userData.mats.push(x.material); });
     }
@@ -435,6 +440,7 @@ export async function montar(el, aoProgresso) {
     camMini.near = dist / 50; camMini.far = dist + r * 3;
     camMini.updateProjectionMatrix();
     camMini.lookAt(esferaMini.center);
+    if (hd) { hd.obj.matrix.copy(selecionada.matrixWorld); hd.obj.matrixWorldNeedsUpdate = true; } // HD no lugar da leve
     const mats = selecionada.userData.mats, brilho = mats.map((m) => m.emissiveIntensity);
     mats.forEach((m) => { m.emissiveIntensity = 0; }); // na janela a peça aparece com a cor de verdade
     renderer.setScissorTest(true);
@@ -445,21 +451,26 @@ export async function montar(el, aoProgresso) {
     renderer.setViewport(0, 0, largura, altura);
     mats.forEach((m, i) => { m.emissiveIntensity = brilho[i]; });
   }
+  // medidas da caixa da peça em mm (tam no espaço do mundo: x largura, z profundidade, y altura)
+  function mostrarMedidas(tam) {
+    const [l, pr, a] = [tam.x, tam.z, tam.y].map(Math.round);
+    medidasJanela.textContent = `${l} × ${pr} × ${a} mm`;
+    medidasJanela.title = 'largura × profundidade × altura';
+    medidasJanela.setAttribute('aria-label', `Largura ${l}, profundidade ${pr} e altura ${a} milímetros`);
+  }
   function selecionar(p) {
     if (p === selecionada) return;
     if (selecionada) selecionada.traverse((o) => { if (o.isMesh) o.layers.disable(1); });
     selecionada = p;
     transicao = true;
+    pedirHD(p);
     if (p) {
       // a escolhida fica inteira e as outras transparentes: dá para ver a peça mesmo se ela estiver por dentro
       p.traverse((o) => { if (o.isMesh) o.layers.enable(1); });
       const tam = new Box3().setFromObject(p).getSize(new Vector3()).multiplyScalar(1000);
       nomeJanela.textContent = p.userData.rotulo;
       nomeJanela.title = p.userData.rotulo;
-      const [l, pr, a] = [tam.x, tam.z, tam.y].map(Math.round);
-      medidasJanela.textContent = `${l} × ${pr} × ${a} mm`;
-      medidasJanela.title = 'largura × profundidade × altura';
-      medidasJanela.setAttribute('aria-label', `Largura ${l}, profundidade ${pr} e altura ${a} milímetros`);
+      mostrarMedidas(tam);
       janela.setAttribute('aria-label', `Peça selecionada: ${p.userData.rotulo}`);
       // a janela começa olhando a maior face da peça (frente de gaveta de frente, tampo e prateleira de cima)
       const faces = [tam.x * tam.y, tam.z * tam.y, tam.x * tam.z];
@@ -517,6 +528,102 @@ export async function montar(el, aoProgresso) {
   vista.addEventListener('pointercancel', soltarMini);
   vista.addEventListener('wheel', (e) => { e.preventDefault(); zoomMini(mini.zoomAlvo * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
+  // ---------- Peça em alta qualidade (HD) na janela ----------
+  // Ao selecionar, a janela baixa só aquela peça em HD. modelos/pecas-hd/<modelo>/indice.json diz o arquivo de cada nó:
+  // { "pecas": { "<nome do nó>": "<arquivo>.glb" } }. O arquivo HD tem um nó com o mesmo nome e a mesma origem (pivô)
+  // da peça leve; a posição dele no arquivo tanto faz. O HD fica só na camada 1 (a janela) e segue a peça leve, que
+  // continua no modelo grande. Enquanto baixa, a janela mostra a leve com um aviso discreto; se falhar, fica a leve.
+  // O que já veio fica guardado. Com "economia de dados" ligada no aparelho, fica só a leve.
+  const economia = !!(navigator.connection && navigator.connection.saveData);
+  const listasHD = new Map();   // url do modelo -> Promise<{ base, pecas } | null>
+  const pecasHD = new Map();    // url do arquivo HD -> Promise<Object3D>
+  const prontosHD = new Map();  // url do arquivo HD -> Object3D (já baixado e preparado)
+  const baixandoHD = new Map(); // url do arquivo HD -> AbortController
+  let hd = null, pedidoHD = 0;  // hd = { peca, obj } mostrado na janela agora
+  const avisoHD = document.createElement('span');
+  avisoHD.className = 'peca-3d-janela-hd';
+  avisoHD.hidden = true;
+  avisoHD.setAttribute('aria-hidden', 'true');
+  avisoHD.innerHTML = '<span class="peca-3d-janela-hd-roda"></span><span class="peca-3d-janela-hd-texto">Carregando detalhes</span>';
+  vista.append(avisoHD);
+  function listaHD(url) {
+    if (!listasHD.has(url)) {
+      const pasta = url.slice(0, url.lastIndexOf('/') + 1), nome = url.slice(pasta.length).replace(/\.glb$/i, '');
+      const base = `${pasta}pecas-hd/${nome}/`;
+      const pr = fetch(`${base}indice.json`).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.pecas ? { base, pecas: j.pecas } : null));
+      pr.catch(() => listasHD.delete(url)); // falha de rede: tenta de novo na próxima seleção (sem lista = sem HD, fica guardado)
+      listasHD.set(url, pr);
+    }
+    return listasHD.get(url);
+  }
+  async function carregarHD(url, no) {
+    const ctl = new AbortController();
+    baixandoHD.set(url, ctl);
+    let dados;
+    try { dados = await baixar(url, null, ctl.signal); } finally { baixandoHD.delete(url); }
+    const gltf = await loader.parseAsync(dados, url.slice(0, url.lastIndexOf('/') + 1));
+    const nos = gltf.parser.json.nodes || [];
+    let obj = null;
+    gltf.scene.traverse((o) => {
+      const a = gltf.parser.associations.get(o);
+      if (!obj && a && a.nodes !== undefined && nos[a.nodes] && nos[a.nodes].name === no) obj = o;
+    });
+    if (!obj) throw new Error(`${url}: falta o nó "${no}"`);
+    obj.removeFromParent();
+    obj.matrixAutoUpdate = false; // a matriz vem da peça leve a cada quadro (desenharMini)
+    obj.traverse((o) => { if (o.isMesh) { o.layers.set(1); o.castShadow = o.receiveShadow = true; } });
+    // prepara os programas de desenho antes de mostrar, para a troca não travar
+    if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(obj, camMini, cena);
+    else renderer.compile(obj, camMini, cena);
+    prontosHD.set(url, obj);
+    return obj;
+  }
+  function obterHD(url, no) {
+    if (!pecasHD.has(url)) {
+      const pr = carregarHD(url, no);
+      pecasHD.set(url, pr);
+      pr.catch(() => pecasHD.delete(url)); // erro ou cancelada: a próxima seleção tenta de novo
+    }
+    return pecasHD.get(url);
+  }
+  function estadoHD(e) { // usado nos testes: carregando, pronto, erro ou sem (a peça não tem HD)
+    if (e) el.dataset.hd = e; else delete el.dataset.hd;
+    avisoHD.hidden = e !== 'carregando';
+  }
+  function mostrarHD(p, obj) {
+    hd = { peca: p, obj };
+    p.traverse((o) => { if (o.isMesh) o.layers.disable(1); }); // na janela some a leve e fica a HD
+    cena.add(obj);
+    // as medidas passam a ser as da HD, que é o que a janela mostra (roscas e porcas a mais podem somar alguns mm)
+    obj.matrix.copy(p.matrixWorld); obj.matrixWorldNeedsUpdate = true; obj.updateMatrixWorld(true);
+    mostrarMedidas(new Box3().setFromObject(obj).getSize(new Vector3()).multiplyScalar(1000));
+    estadoHD('pronto');
+    pedir();
+  }
+  async function pedirHD(p) {
+    const pedido = ++pedidoHD;
+    if (hd) { cena.remove(hd.obj); hd = null; }
+    let url = null;
+    if (p && !economia) {
+      try {
+        const lista = await listaHD(kit.url);
+        const arq = lista && lista.pecas[p.userData.no];
+        if (arq) url = lista.base + arq;
+      } catch { /* sem a lista: fica a leve */ }
+      if (pedido !== pedidoHD) return;
+    }
+    for (const [u, ctl] of baixandoHD) if (u !== url) ctl.abort(); // trocou de peça ou fechou: para de baixar a anterior
+    if (!url) { estadoHD(p && !economia ? 'sem' : null); return; }
+    if (prontosHD.has(url)) { mostrarHD(p, prontosHD.get(url)); return; }
+    estadoHD('carregando');
+    try {
+      const obj = await obterHD(url, p.userData.no);
+      if (pedido === pedidoHD) mostrarHD(p, obj);
+    } catch {
+      if (pedido === pedidoHD) estadoHD('erro'); // fica a leve
+    }
+  }
+
   // ---------- Laço de desenho: só roda quando algo muda e a peça está na tela ----------
   // (variáveis do laço declaradas no começo de montar)
   function pedir() { sujo = true; if (!quadro && visivel) quadro = requestAnimationFrame(desenhar); }
@@ -567,6 +674,9 @@ export async function montar(el, aoProgresso) {
   }
   controles.addEventListener('change', pedir);
   controles.addEventListener('start', () => esconderDica());
+  // a dica some no primeiro toque ou clique no 3D (quadro, lupas, janela) ou na barrinha
+  palco.addEventListener('pointerdown', esconderDica, true);
+  faixa.addEventListener('pointerdown', esconderDica, true);
 
   new IntersectionObserver((itens) => {
     for (const i of itens) {
@@ -646,7 +756,8 @@ export async function montar(el, aoProgresso) {
     btnVer.hidden = true;
     btnFechar.hidden = false;
     btnFechar.focus({ preventScroll: true });
-    dica.textContent = dedo ? 'Arraste para girar, use dois dedos ou as lupas para aproximar e toque numa peça para ver.' : 'Arraste para girar, use a rodinha ou as lupas para aproximar e clique numa peça para ver.';
+    // curta para caber em 1 ou 2 linhas no celular; fica embaixo do quadro, longe do Fechar
+    dica.textContent = dedo ? 'Arraste para girar · pinça para zoom · toque numa peça' : 'Arraste para girar · rodinha para zoom · clique numa peça';
     dica.hidden = false;
     clearTimeout(timerDica);
     timerDica = setTimeout(esconderDica, 3500);
