@@ -245,6 +245,10 @@
     </figure>
   </div>
   <figure class="peca-3d" data-peca-3d data-glb="modelos/gabinete-cozinha.glb" data-estado="capa">
+    <div class="peca-3d-seletor" role="group" aria-label="Escolher a peça em 3D">
+      <button type="button" class="peca-3d-opcao" data-peca-opcao aria-pressed="true" data-glb="modelos/gabinete-cozinha.glb" data-capa="img/3d-peca-capa.webp" data-alt="Gabinete de cozinha em 3D: tampo de granito escuro, caixa branca sobre pés reguláveis, porta e três gavetas com frente de madeira clara e puxadores de inox"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17v3h-17z"/><path d="M4.5 8v10h15V8M12 8v10M14.5 12h2.5M14.5 15.5h2.5M9.5 12v2.5M6 18v2M18 18v2"/></svg><span>Gabinete de cozinha</span></button>
+      <button type="button" class="peca-3d-opcao" data-peca-opcao aria-pressed="false" data-glb="modelos/maquina-espresso.glb" data-capa="modelos/maquina-espresso-capa.webp" data-alt="Máquina de espresso em 3D: corpo de inox escovado, porta-filtro com cabo de nogueira, manômetro, bandeja de gotejamento e reservatório translúcido atrás"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.8M3.5 21h14M8 3.5c-.6.9.6 1.6 0 2.5M11.5 3.5c-.6.9.6 1.6 0 2.5"/></svg><span>Máquina de espresso</span></button>
+    </div>
     <div class="peca-3d-palco">
       <img class="peca-3d-capa" src="img/3d-peca-capa.webp" width="1600" height="900" alt="Gabinete de cozinha em 3D: tampo de granito escuro, caixa branca sobre pés reguláveis, porta e três gavetas com frente de madeira clara e puxadores de inox" loading="lazy" decoding="async">
       <div class="peca-3d-progresso" role="progressbar" aria-label="Carregando o 3D" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -311,15 +315,20 @@
 <a class="whats-flutuante" href="https://wa.me/5551997581588?text=Ol%C3%A1%2C%20vi%20seu%20site%20e%20queria%20um%20or%C3%A7amento" aria-label="Pedir orçamento pelo WhatsApp"><svg aria-hidden="true" focusable="false"><use href="#i-whats"></use></svg>Orçamento</a>
 <script>
 // Botão flutuante do WhatsApp (celular): aparece só quando o botão do topo e o contato do rodapé saem da tela.
+// Também some enquanto a demonstração de software ou o quadro do 3D estão na tela, para não cobrir o celular nem os botões.
 (function () {
   var botao = document.querySelector(".whats-flutuante");
   if (!botao || !("IntersectionObserver" in window)) return;
   var naTela = new Set();
-  var obs = new IntersectionObserver(function (itens) {
+  function ver(itens) {
     itens.forEach(function (i) { i.isIntersecting ? naTela.add(i.target) : naTela.delete(i.target); });
     botao.classList.toggle("visivel", naTela.size === 0);
-  });
+  }
+  var obs = new IntersectionObserver(ver);
   document.querySelectorAll(".hero .acoes, .contato").forEach(function (el) { obs.observe(el); });
+  // A demonstração e o 3D só contam quando chegam à metade de baixo da tela, onde o botão fica.
+  var obsBaixo = new IntersectionObserver(ver, { rootMargin: "-50% 0px 0px 0px" });
+  document.querySelectorAll("[data-vitrine], [data-peca-3d]").forEach(function (el) { obsBaixo.observe(el); });
 })();
 
 // Botão Pausar/Continuar: troca o texto e o ícone.
@@ -355,9 +364,12 @@ function rotuloPausa(b, pausado) {
       var sel = i === atual;
       a.setAttribute("aria-selected", sel);
       a.tabIndex = sel ? 0 : -1;
-      document.getElementById(a.getAttribute("aria-controls")).classList.toggle("ativa", sel);
+      var painel = document.getElementById(a.getAttribute("aria-controls"));
+      if (painel && !painel.hasAttribute("data-demo")) painel.classList.toggle("ativa", sel);
     });
     if (foco) abas[atual].focus();
+    // A demonstração interativa (demo-software.js) escuta este aviso para trocar de sistema.
+    v.dispatchEvent(new CustomEvent("vitrine-aba", { detail: atual }));
   }
   function parar() { clearInterval(timer); timer = null; }
   function talvezIniciar() {
@@ -365,6 +377,8 @@ function rotuloPausa(b, pausado) {
   }
   function pararDeVez() { v.dataset.parado = "1"; parar(); if (b) rotuloPausa(b, true); }
   function continuar() { v.dataset.parado = "0"; if (b) rotuloPausa(b, false); talvezIniciar(); }
+  // Com a demonstração interativa no lugar das imagens, as abas não trocam mais sozinhas.
+  v.addEventListener("demo-pronta", pararDeVez);
   abas.forEach(function (a, i) {
     a.addEventListener("click", function () { mostrar(i); });
     a.addEventListener("keydown", function (e) {
@@ -385,6 +399,28 @@ function rotuloPausa(b, pausado) {
       if (visivel) talvezIniciar(); else parar();
     });
   }).observe(v);
+})();
+
+// Software: os mini-sistemas de demonstração (demo-software.js) só baixam quando a seção chega perto da tela.
+// Até lá, e sem JavaScript, ficam as imagens das telas. Se o arquivo falhar, as imagens continuam.
+(function () {
+  var v = document.querySelector("[data-vitrine]");
+  if (!v || !("noModule" in HTMLScriptElement.prototype)) return;
+  var feito = false;
+  function carregar() {
+    if (feito) return;
+    feito = true;
+    // Em telas grandes a seção já aparece na abertura: espera a página terminar de carregar para não disputar com ela.
+    if (document.readyState !== "complete") { window.addEventListener("load", function () { feito = false; carregar(); }, { once: true }); return; }
+    import("./demo-software.js")
+      .then(function (m) { m.montar(v); v.dispatchEvent(new Event("demo-pronta")); })
+      .catch(function (e) { if (window.console) console.warn("Demonstração indisponível:", e && e.message); });
+  }
+  if (!("IntersectionObserver" in window)) { carregar(); return; }
+  var io = new IntersectionObserver(function (itens) {
+    if (itens.some(function (i) { return i.isIntersecting; })) { io.disconnect(); carregar(); }
+  }, { rootMargin: "200px 0px" });
+  io.observe(v);
 })();
 
 // Antes e depois (malha x imagem pronta).
@@ -430,8 +466,23 @@ function rotuloPausa(b, pausado) {
 (function () {
   var el = document.querySelector("[data-peca-3d]");
   if (!el) return;
+  // Seletor de peça: troca a capa na hora; com 3D, baixa só a peça escolhida (peca-3d.js guarda as que já baixou).
+  // Sem 3D, o seletor continua trocando a capa.
+  var capa = el.querySelector(".peca-3d-capa"), carga = null;
+  var opcoes = [].slice.call(el.querySelectorAll("[data-peca-opcao]"));
+  opcoes.forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      opcoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      capa.src = b.getAttribute("data-capa");
+      capa.alt = b.getAttribute("data-alt");
+      if (el.dataset.estado === "sem-3d") return;
+      if (!carga) { el.dataset.glb = b.getAttribute("data-glb"); carregar().catch(function () {}); }
+      else carga.then(function (v) { return v.trocar(b.getAttribute("data-glb")); }).catch(function () {});
+    });
+  });
   if (!window.WebGL2RenderingContext || !("noModule" in HTMLScriptElement.prototype)) { el.dataset.estado = "sem-3d"; return; }
-  var barra = el.querySelector(".peca-3d-progresso"), carga = null;
+  var barra = el.querySelector(".peca-3d-progresso");
   function progresso(p) {
     el.style.setProperty("--carga", Math.round(p * 100) + "%");
     barra.setAttribute("aria-valuenow", Math.round(p * 100));

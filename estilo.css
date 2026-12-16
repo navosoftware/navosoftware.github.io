@@ -297,8 +297,8 @@ figure { margin: 0; }
 .peca-3d-janela, .peca-3d-janela-fundo { opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 0s linear 250ms; }
 .peca-3d-janela.aberta, .peca-3d-janela-fundo.aberta { opacity: 1; visibility: visible; transition: opacity 250ms ease; }
 .peca-3d-janela-fundo { position: absolute; border-radius: 12px 12px 0 0; background: radial-gradient(120% 110% at 50% 35%, #2a3d63, var(--marinho)); }
-.peca-3d-janela { position: absolute; right: .75rem; bottom: .75rem; width: min(16rem, 40%); display: flex; flex-direction: column; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 .8rem 2rem rgba(11, 21, 39, .35); color: #fff; overflow: hidden; }
-.peca-3d-janela-vista { height: 10rem; cursor: grab; touch-action: none; }
+.peca-3d-janela { position: absolute; right: .75rem; bottom: .75rem; width: min(21.5rem, 42%); display: flex; flex-direction: column; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 .8rem 2rem rgba(11, 21, 39, .35); color: #fff; overflow: hidden; }
+.peca-3d-janela-vista { height: 13.5rem; cursor: grab; touch-action: none; }
 .peca-3d-janela-vista:active { cursor: grabbing; }
 .peca-3d-janela-info { padding: .6rem .85rem .7rem; background: var(--marinho); border-top: 1px solid rgba(255, 255, 255, .1); }
 .peca-3d-janela-nome { margin: 0; font: 600 .92rem/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -307,20 +307,41 @@ figure { margin: 0; }
 .peca-3d-janela-fechar:hover { background: rgba(11, 21, 39, .85); }
 .peca-3d-janela-fechar:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
 .peca-3d-janela-fechar svg { width: 1.05rem; height: 1.05rem; }
+/* Seletor de peça (acima do quadro): botões em pílula; a escolhida fica branca */
+.peca-3d-seletor { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-bottom: 1rem; }
+.peca-3d-opcao { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.15rem; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; background: rgba(255, 255, 255, .04); color: rgba(255, 255, 255, .9); font: 600 .95rem/1.15 var(--sans); cursor: pointer; transition: background 200ms, color 200ms, border-color 200ms, box-shadow 200ms; }
+.peca-3d-opcao svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.peca-3d-opcao:hover { border-color: rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .1); }
+.peca-3d-opcao[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--marinho); box-shadow: 0 0 0 3px rgba(18, 165, 148, .55); }
+.peca-3d-opcao:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+/* Lupas de zoom (+ e −): no quadro (canto de cima à esquerda) e na janela da peça. 44 px de toque. */
+.peca-3d-zoom { position: absolute; top: .75rem; left: .75rem; display: flex; flex-direction: column; gap: .5rem; opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 0s linear 250ms; }
+.peca-3d[data-estado="pronto"] .peca-3d-zoom, .peca-3d[data-estado="ativo"] .peca-3d-zoom { opacity: 1; visibility: visible; transition: opacity 250ms ease; }
+.peca-3d-lupa { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgba(11, 21, 39, .86); color: #fff; cursor: pointer; box-shadow: 0 .3rem .8rem rgba(11, 21, 39, .25); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: background 200ms, transform 150ms; }
+@media (hover: hover) { .peca-3d-lupa:hover { background: var(--marinho); } .peca-3d-lupa-mini:hover { background: rgba(255, 255, 255, .2); } }
+.peca-3d-lupa:active { transform: scale(.93); }
+.peca-3d-lupa:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.peca-3d-lupa svg { width: 1.45rem; height: 1.45rem; }
+.peca-3d-lupa-mini { background: rgba(11, 21, 39, .6); box-shadow: none; }
+.peca-3d-janela-zoom { position: absolute; top: .5rem; left: .5rem; display: flex; flex-direction: column; gap: .4rem; }
 @media (max-width: 760px) {
   .peca-3d-palco { aspect-ratio: 1 / 1; }
   .peca-3d-capa { object-position: 42% 50%; }
-  /* no celular a janela vira uma faixa embaixo do quadro (a barrinha fica fora do quadro, não é coberta) */
-  .peca-3d-janela { left: .5rem; right: .5rem; bottom: .5rem; width: auto; height: 6rem; flex-direction: row; align-items: stretch; }
-  .peca-3d-janela-vista { flex: 0 0 6rem; height: auto; }
+  /* no celular a janela vira um painel na metade de baixo do quadro (a barrinha fica fora do quadro, não é coberta) */
+  .peca-3d-janela { left: .5rem; right: .5rem; bottom: .5rem; width: auto; height: calc(50% - .5rem); flex-direction: row; align-items: stretch; }
+  .peca-3d-janela-vista { flex: 0 0 44%; height: auto; }
   .peca-3d-janela-fundo { border-radius: 12px 0 0 12px; }
-  .peca-3d-janela-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: .4rem 3.3rem .4rem .75rem; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .1); }
-  .peca-3d-janela-nome { font-size: .85rem; -webkit-line-clamp: 2; }
-  .peca-3d-janela-medidas { font-size: .75rem; }
-  .peca-3d-janela-fechar { top: 50%; right: .4rem; transform: translateY(-50%); }
+  .peca-3d-janela-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: .5rem .7rem; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .1); }
+  .peca-3d-janela-nome { font-size: .84rem; -webkit-line-clamp: 3; }
+  .peca-3d-janela-medidas { font-size: .74rem; white-space: nowrap; }
+  .peca-3d-janela-fechar { top: .3rem; left: .3rem; right: auto; } /* no canto da vista: o texto fica com a largura toda */
+  .peca-3d-janela-zoom { position: static; flex-direction: row; gap: .5rem; margin-top: .55rem; }
+  .peca-3d-zoom { top: .5rem; left: .5rem; }
+  .peca-3d-seletor { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .peca-3d-opcao { justify-content: center; padding: .5rem .75rem; border-radius: 14px; font-size: .88rem; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .peca-3d-janela, .peca-3d-janela.aberta, .peca-3d-janela-fundo, .peca-3d-janela-fundo.aberta { transition: none; }
+  .peca-3d-janela, .peca-3d-janela.aberta, .peca-3d-janela-fundo, .peca-3d-janela-fundo.aberta, .peca-3d-zoom, .peca-3d-lupa, .peca-3d-opcao { transition: none; }
   .peca-3d-capa, .peca-3d-canvas { transition: none; }
   .peca-3d-faixa::-webkit-slider-thumb { transition: none; }
   .peca-3d-faixa::-moz-range-thumb { transition: none; }
