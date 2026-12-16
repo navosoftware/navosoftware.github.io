@@ -70,6 +70,8 @@
   <symbol id="i-whats" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413Z"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 12 12"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></symbol>
   <symbol id="i-tocar" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></symbol>
+  <symbol id="i-cubo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
@@ -242,6 +244,20 @@
       <figcaption>A mesma peça em várias cores</figcaption>
     </figure>
   </div>
+  <figure class="peca-3d" data-peca-3d data-glb="modelos/gabinete-cozinha.glb" data-estado="capa">
+    <div class="peca-3d-palco">
+      <img class="peca-3d-capa" src="img/3d-peca-capa.webp" width="1600" height="900" alt="Gabinete de cozinha em 3D: tampo de granito escuro, caixa branca sobre pés reguláveis, porta e três gavetas com frente de madeira clara e puxadores de inox" loading="lazy" decoding="async">
+      <div class="peca-3d-progresso" role="progressbar" aria-label="Carregando o 3D" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <button type="button" class="peca-3d-ver" data-ver-3d><svg aria-hidden="true" focusable="false"><use href="#i-cubo"></use></svg><span>Ver em 3D</span></button>
+      <button type="button" class="peca-3d-fechar" data-fechar-3d aria-label="Fechar o 3D e voltar a rolar a página" hidden><svg aria-hidden="true" focusable="false"><use href="#i-fechar"></use></svg><span>Fechar</span></button>
+      <p class="peca-3d-dica" role="status" hidden></p>
+      <span class="peca-3d-etiqueta" aria-hidden="true" hidden></span>
+    </div>
+    <div class="peca-3d-controles">
+      <input type="range" class="peca-3d-faixa" min="0" max="100" step="1" value="0" aria-label="Desmontar a peça" aria-valuetext="0% desmontada" data-explosao disabled>
+    </div>
+    <figcaption><span class="so-3d">Peça interativa: gire, aproxime e desmonte.</span><span class="sem-3d">Produto modelado peça por peça.</span></figcaption>
+  </figure>
   <figure class="antes-depois" data-antes-depois>
     <div class="antes-depois-quadro">
       <img src="img/3d-jogo.webp" width="1920" height="1080" alt="Pacote de objetos 3D para jogo com tema de rua brasileira: barraca de feira, carrinho de pipoca, churrasqueira, mesa de bar e mais" loading="lazy" decoding="async">
@@ -407,6 +423,45 @@ function rotuloPausa(b, pausado) {
   q.addEventListener("lostpointercapture", function (e) { if (e.pointerId === ativo) ativo = null; });
   r.addEventListener("input", function () { aplicar(+r.value); });
   aplicar(+r.value);
+})();
+
+// Peça 3D: a capa aparece primeiro. O three.js e o modelo (peca-3d.js) só baixam quando a peça chega perto da tela
+// ou quando a pessoa toca em "Ver em 3D". A barrinha de desmontar fica travada até o 3D carregar. Sem WebGL ou com erro, fica a capa.
+(function () {
+  var el = document.querySelector("[data-peca-3d]");
+  if (!el) return;
+  if (!window.WebGL2RenderingContext || !("noModule" in HTMLScriptElement.prototype)) { el.dataset.estado = "sem-3d"; return; }
+  var barra = el.querySelector(".peca-3d-progresso"), carga = null;
+  function progresso(p) {
+    el.style.setProperty("--carga", Math.round(p * 100) + "%");
+    barra.setAttribute("aria-valuenow", Math.round(p * 100));
+  }
+  // O three.js precisa de WebGL 2. Testa antes de baixar: sem ele, nada do 3D é baixado e o console fica limpo.
+  function temWebGL() {
+    try {
+      // (sem loseContext: o Chrome avisa no console; o canvas de teste é descartado sozinho)
+      return !!document.createElement("canvas").getContext("webgl2");
+    } catch (e) { return false; }
+  }
+  function carregar() {
+    if (!carga) {
+      if (!temWebGL()) { el.dataset.estado = "sem-3d"; carga = Promise.reject(new Error("sem WebGL 2")); return carga; }
+      el.dataset.estado = "carregando";
+      carga = import("./peca-3d.js")
+        .then(function (m) { progresso(0.1); return m.montar(el, function (p) { progresso(0.1 + p * 0.9); }); })
+        .catch(function (e) { el.dataset.estado = "sem-3d"; if (window.console) console.warn("3D indisponível:", e && e.message); throw e; });
+    }
+    return carga;
+  }
+  function depois(acao) { return function () { carregar().then(function (v) { v[acao](); }, function () {}); }; }
+  el.querySelector("[data-ver-3d]").addEventListener("click", depois("ativar"));
+  var economia = navigator.connection && navigator.connection.saveData;
+  if ("IntersectionObserver" in window && !economia) {
+    var io = new IntersectionObserver(function (itens) {
+      if (itens.some(function (i) { return i.isIntersecting; })) { io.disconnect(); carregar().catch(function () {}); }
+    }, { rootMargin: "150px 0px" });
+    io.observe(el);
+  }
 })();
 </script>
 </body>
