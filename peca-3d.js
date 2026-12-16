@@ -1,5 +1,6 @@
 // Peça 3D interativa com vista explodida (site da Navo).
-// Só é baixado quando a seção 3D entra na tela ou quando a pessoa toca em "Ver em 3D" (veja o script no fim do index.html).
+// No computador é baixado quando a seção 3D chega perto da tela; no celular, só quando a pessoa toca em "Ver em 3D" ou na
+// barrinha (veja o script no fim do index.html).
 // O GLB traz cada peça como um nó com extras: "explodir" = [x, y, z] em metros nos eixos do Blender (Z para cima),
 // "ordem" = inteiro (a menor sai primeiro; a mesma ordem sai junto) e, opcional, "nome" para a etiqueta.
 // Dá para trocar de modelo (trocar(url)): o renderer, a cena e os controles são os mesmos; cada GLB só é baixado
@@ -23,6 +24,7 @@ const DIRECAO = new Vector3(1.25, 0.62, 1.05).normalize(); // de onde a câmera 
 const AMOSTRAS = 20;        // pontos da desmontagem em que a caixa da peça é medida
 const LUPA_PASSO = 0.3;     // um toque na lupa: ~26% de zoom
 const LUPA_VEL = 1.4;       // segurando a lupa: zoom contínuo (log da distância por segundo)
+const AFASTA_MAX = 1.6;    // a lupa − e a rodinha afastam no máximo 1,6 vez o enquadramento da peça
 const MINI_ZOOM = [0.3, 1.6]; // limites do zoom na janela da peça (1 = a peça inteira com folga)
 // Lupa com + ou − dentro (SVG próprio)
 const lupa = (mais) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.6 15.6 5 5"/><path d="M7.6 10.5h5.8"/>${mais ? '<path d="M10.5 7.6v5.8"/>' : ''}</svg>`;
@@ -71,6 +73,7 @@ export async function montar(el, aoProgresso) {
   // kit = um GLB pronto para usar: modelo, peças, ordem da explosão e as caixas medidas na desmontagem.
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const kits = new Map(); // url -> Promise<kit>
+  const baixando = new Map(); // url -> AbortController (só enquanto o GLB está baixando)
   let kit = null, modelo = null, t = 0;
   function posicionarKit(k, v) {
     for (const p of k.moveis) {
@@ -81,8 +84,31 @@ export async function montar(el, aoProgresso) {
   }
   const posicionar = (v) => posicionarKit(kit, v);
   const cantos = (c) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z));
+  // Baixa o GLB com fetch para poder cancelar (a pessoa trocou de peça no meio) e mostrar o progresso.
+  async function baixar(url, progresso, sinal) {
+    const r = await fetch(url, { signal: sinal });
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+    const total = +r.headers.get('Content-Length') || 0;
+    if (!r.body || !total || !progresso) return r.arrayBuffer();
+    const leitor = r.body.getReader(), partes = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      partes.push(value); n += value.length;
+      progresso(Math.min(n / total, 1)); // com gzip o total vem menor que o baixado
+    }
+    const tudo = new Uint8Array(n);
+    let i = 0;
+    for (const p of partes) { tudo.set(p, i); i += p.length; }
+    return tudo.buffer;
+  }
   async function carregarKit(url, progresso) {
-    const gltf = await loader.loadAsync(url, (ev) => { if (ev.lengthComputable && progresso) progresso(ev.loaded / ev.total); });
+    const ctl = new AbortController();
+    baixando.set(url, ctl);
+    let dados;
+    try { dados = await baixar(url, progresso, ctl.signal); } finally { baixando.delete(url); }
+    const gltf = await loader.parseAsync(dados, url.slice(0, url.lastIndexOf('/') + 1));
     const m = gltf.scene;
     m.updateMatrixWorld(true);
     // Peças: nós com "explodir". O deslocamento vem no espaço do mundo e vira espaço local do pai.
@@ -129,6 +155,8 @@ export async function montar(el, aoProgresso) {
     }
     return kits.get(url);
   }
+  // a pessoa escolheu outra peça: para de baixar as que ainda estavam baixando
+  function cancelarOutros(url) { for (const [u, ctl] of baixando) if (u !== url) ctl.abort(); }
   // Na seleção as outras peças ficam transparentes. Isso troca o programa de desenho do material: para a 1ª seleção
   // não travar, os programas "transparentes" são preparados antes, com cópias dos materiais, sem mexer nos de verdade.
   const aquecidos = new Set(), guardados = [];
@@ -146,7 +174,9 @@ export async function montar(el, aoProgresso) {
       temp.add(x);
     });
     guardados.push(temp); // as cópias ficam vivas: se fossem descartadas, os programas iriam junto
-    if (renderer.compileAsync) renderer.compileAsync(temp, camera, cena).catch(() => {});
+    // compileAsync só com KHR_parallel_shader_compile: sem ela o three avisa no console e compila na hora do mesmo jeito
+    if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(temp, camera, cena).catch(() => {});
+    else renderer.compile(temp, camera, cena);
   }
 
   const centro = (v) => new Vector3().lerpVectors(kit.esfera0.center, kit.esfera1.center, v);
@@ -184,7 +214,10 @@ export async function montar(el, aoProgresso) {
   }
   // Zoom máximo: nunca entra no meio das peças (vale montada e desmontada). perto0 muda só com o tamanho do quadro.
   let perto0 = 0;
-  function limitarZoom() { controles.minDistance = Math.max(perto0, raioEm(t) * 1.2); }
+  function limitarZoom() {
+    controles.minDistance = Math.max(perto0, raioEm(t) * 1.2);
+    controles.maxDistance = Math.max(distancia(t) * AFASTA_MAX, controles.minDistance); // longe: no máximo 1,6 vez o enquadramento
+  }
 
   // ---------- Controles de giro e zoom ----------
   // O giro sozinho é nosso (não o autoRotate do OrbitControls): ele continua durante o zoom (rodinha, pinça e lupas) e
@@ -238,7 +271,6 @@ export async function montar(el, aoProgresso) {
     camera.updateProjectionMatrix();
     perto0 = distancia(0) * 0.45;
     limitarZoom();
-    controles.maxDistance = distancia(1) * 1.6;
     medirJanela();
     pedir();
   }
@@ -584,7 +616,7 @@ export async function montar(el, aoProgresso) {
   let gesto = null;
   canvas.addEventListener('pointerdown', (e) => {
     dedosNaTela.set(e.pointerId, true);
-    if (dedosNaTela.size === 1) gesto = { x: e.clientX, y: e.clientY, t: performance.now(), mexeu: false, varios: false, tol: e.pointerType === 'mouse' ? 5 : 10 };
+    if (dedosNaTela.size === 1) gesto = { x: e.clientX, y: e.clientY, t: e.timeStamp, mexeu: false, varios: false, tol: e.pointerType === 'mouse' ? 5 : 10 };
     else if (gesto) gesto.varios = true;
     if (e.pointerType === 'mouse') destacar(null);
   });
@@ -596,7 +628,7 @@ export async function montar(el, aoProgresso) {
     dedosNaTela.delete(e.pointerId);
     if (!dedosNaTela.size) gesto = null;
     if (e.type !== 'pointerup' || !g || g.varios || g.mexeu || dedosNaTela.size || !kit) return;
-    if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > g.tol || performance.now() - g.t > 700) return;
+    if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > g.tol || e.timeStamp - g.t > 700) return; // timeStamp: hora do toque, não de quando o aparelho conseguiu tratar
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const p = pecaEm(e.clientX, e.clientY);
     if (el.dataset.estado !== 'ativo') { if (!p || el.dataset.estado !== 'pronto') return; ativar(); } // no computador, clicar numa peça já abre o 3D
@@ -687,6 +719,7 @@ export async function montar(el, aoProgresso) {
   let versao = 0;
   async function trocar(url) {
     const v = ++versao;
+    cancelarOutros(url);
     if (kit && kit.url === url && el.dataset.estado !== 'carregando' && el.dataset.estado !== 'trocando') return;
     if (el.dataset.estado === 'ativo') fechar(false);
     selecionar(null);
@@ -713,9 +746,17 @@ export async function montar(el, aoProgresso) {
   palco.prepend(canvas);
   palco.prepend(fundoJanela); // atrás do canvas
   palco.append(zoomPrincipal, janela);
-  const primeiro = el.dataset.glb;
-  const k0 = await obterKit(primeiro, aoProgresso);
+  // O seletor (script do index.html) muda data-glb e avisa com o evento "peca-3d-escolher". Durante a 1ª carga a peça
+  // anterior é cancelada e a escolhida entra no lugar; depois, vira uma troca normal.
+  let k0 = null;
+  el.addEventListener('peca-3d-escolher', () => { if (k0) trocar(el.dataset.glb).catch(() => {}); else cancelarOutros(el.dataset.glb); });
+  while (!k0) {
+    const url = el.dataset.glb;
+    try { const k = await obterKit(url, aoProgresso); if (url === el.dataset.glb) k0 = k; } catch (e) { if (e.name !== 'AbortError') throw e; }
+  }
+  const pedido = +faixa.value; // no celular dá para mexer na barrinha antes do 3D chegar: a peça vai até onde a pessoa deixou
   usarKit(k0);
+  if (pedido > 0) { mexeu = true; animarPara(pedido / 100); }
   new ResizeObserver(ajustarTamanho).observe(palco);
   faixa.disabled = false;
   // a dica roda uma vez, quando a peça estiver bem à vista e os primeiros quadros (os pesados, que montam

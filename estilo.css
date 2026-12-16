@@ -302,7 +302,7 @@ figure { margin: 0; }
 .peca-3d-janela-vista:active { cursor: grabbing; }
 .peca-3d-janela-info { padding: .6rem .85rem .7rem; background: var(--marinho); border-top: 1px solid rgba(255, 255, 255, .1); }
 .peca-3d-janela-nome { margin: 0; font: 600 .92rem/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.peca-3d-janela-medidas { margin: .25rem 0 0; font-size: .8rem; color: rgba(255, 255, 255, .72); font-variant-numeric: tabular-nums; }
+.peca-3d-janela-medidas { margin: .25rem 0 0; font-size: .8125rem; color: rgba(255, 255, 255, .72); font-variant-numeric: tabular-nums; }
 .peca-3d-janela-fechar { position: absolute; top: .3rem; right: .3rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgba(11, 21, 39, .55); color: #fff; cursor: pointer; transition: background 200ms; }
 .peca-3d-janela-fechar:hover { background: rgba(11, 21, 39, .85); }
 .peca-3d-janela-fechar:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
@@ -333,7 +333,7 @@ figure { margin: 0; }
   .peca-3d-janela-fundo { border-radius: 12px 0 0 12px; }
   .peca-3d-janela-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: .5rem .7rem; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .1); }
   .peca-3d-janela-nome { font-size: .84rem; -webkit-line-clamp: 3; }
-  .peca-3d-janela-medidas { font-size: .74rem; white-space: nowrap; }
+  .peca-3d-janela-medidas { font-size: .8125rem; white-space: nowrap; }
   .peca-3d-janela-fechar { top: .3rem; left: .3rem; right: auto; } /* no canto da vista: o texto fica com a largura toda */
   .peca-3d-janela-zoom { position: static; flex-direction: row; gap: .5rem; margin-top: .55rem; }
   .peca-3d-zoom { top: .5rem; left: .5rem; }

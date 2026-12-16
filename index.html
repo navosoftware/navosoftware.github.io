@@ -461,14 +461,16 @@ function rotuloPausa(b, pausado) {
   aplicar(+r.value);
 })();
 
-// Peça 3D: a capa aparece primeiro. O three.js e o modelo (peca-3d.js) só baixam quando a peça chega perto da tela
-// ou quando a pessoa toca em "Ver em 3D". A barrinha de desmontar fica travada até o 3D carregar. Sem WebGL ou com erro, fica a capa.
+// Peça 3D: a capa aparece primeiro. No computador, o three.js e o modelo (peca-3d.js) baixam quando a peça chega perto da
+// tela; no celular (e com economia de dados), só quando a pessoa toca em "Ver em 3D" ou na barrinha (~1 MB a menos sem pedir).
+// No computador a barrinha fica travada até o 3D carregar. Sem WebGL ou com erro, fica a capa.
 (function () {
   var el = document.querySelector("[data-peca-3d]");
   if (!el) return;
   // Seletor de peça: troca a capa na hora; com 3D, baixa só a peça escolhida (peca-3d.js guarda as que já baixou).
   // Sem 3D, o seletor continua trocando a capa.
   var capa = el.querySelector(".peca-3d-capa"), carga = null;
+  var soNoToque = (navigator.connection && navigator.connection.saveData) || matchMedia("(pointer: coarse)").matches;
   var opcoes = [].slice.call(el.querySelectorAll("[data-peca-opcao]"));
   opcoes.forEach(function (b) {
     b.addEventListener("click", function () {
@@ -477,8 +479,9 @@ function rotuloPausa(b, pausado) {
       capa.src = b.getAttribute("data-capa");
       capa.alt = b.getAttribute("data-alt");
       if (el.dataset.estado === "sem-3d") return;
-      if (!carga) { el.dataset.glb = b.getAttribute("data-glb"); carregar().catch(function () {}); }
-      else carga.then(function (v) { return v.trocar(b.getAttribute("data-glb")); }).catch(function () {});
+      el.dataset.glb = b.getAttribute("data-glb");
+      if (carga) el.dispatchEvent(new CustomEvent("peca-3d-escolher")); // peca-3d.js cancela a carga anterior e troca
+      else if (!soNoToque) carregar().catch(function () {});
     });
   });
   if (!window.WebGL2RenderingContext || !("noModule" in HTMLScriptElement.prototype)) { el.dataset.estado = "sem-3d"; return; }
@@ -506,10 +509,21 @@ function rotuloPausa(b, pausado) {
   }
   function depois(acao) { return function () { carregar().then(function (v) { v[acao](); }, function () {}); }; }
   el.querySelector("[data-ver-3d]").addEventListener("click", depois("ativar"));
-  var economia = navigator.connection && navigator.connection.saveData;
-  if ("IntersectionObserver" in window && !economia) {
+  // Celular: a barrinha já funciona na capa; o primeiro toque nela começa a baixar e a peça vai até onde ela ficou.
+  if (soNoToque) {
+    var faixa = el.querySelector("[data-explosao]");
+    faixa.disabled = false;
+    var pedir3D = function () { if (!carga) carregar().catch(function () {}); };
+    faixa.addEventListener("pointerdown", pedir3D);
+    faixa.addEventListener("keydown", pedir3D);
+    faixa.addEventListener("input", function () { pedir3D(); faixa.style.setProperty("--pct", faixa.value + "%"); });
+  }
+  if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (itens) {
-      if (itens.some(function (i) { return i.isIntersecting; })) { io.disconnect(); carregar().catch(function () {}); }
+      if (!itens.some(function (i) { return i.isIntersecting; })) return;
+      io.disconnect();
+      if (!soNoToque) carregar().catch(function () {});
+      else if (!carga && !temWebGL()) el.dataset.estado = "sem-3d"; // sem baixar nada: some com os botões que não vão funcionar
     }, { rootMargin: "150px 0px" });
     io.observe(el);
   }
