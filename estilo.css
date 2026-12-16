@@ -290,11 +290,37 @@ figure { margin: 0; }
 .peca-3d .sem-3d, .peca-3d[data-estado="sem-3d"] .so-3d { display: none; }
 .peca-3d[data-estado="sem-3d"] .sem-3d { display: inline; }
 .peca-3d[data-estado="sem-3d"] .peca-3d-controles, .peca-3d[data-estado="sem-3d"] .peca-3d-ver, .peca-3d[data-estado="sem-3d"] .peca-3d-progresso { display: none; }
+/* No computador, a peça já responde ao mouse antes do "Ver em 3D" (nome, mão e clique para selecionar); a rodinha continua rolando a página */
+@media (hover: hover) and (pointer: fine) { .peca-3d[data-estado="pronto"] .peca-3d-canvas { pointer-events: auto; } }
+/* Janela da peça selecionada (criada pelo peca-3d.js). A peça é desenhada no próprio canvas, num recorte do tamanho de
+   .peca-3d-janela-vista; o fundo (.peca-3d-janela-fundo) fica atrás do canvas e a moldura, o nome e o botão, na frente. */
+.peca-3d-janela, .peca-3d-janela-fundo { opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 0s linear 250ms; }
+.peca-3d-janela.aberta, .peca-3d-janela-fundo.aberta { opacity: 1; visibility: visible; transition: opacity 250ms ease; }
+.peca-3d-janela-fundo { position: absolute; border-radius: 12px 12px 0 0; background: radial-gradient(120% 110% at 50% 35%, #2a3d63, var(--marinho)); }
+.peca-3d-janela { position: absolute; right: .75rem; bottom: .75rem; width: min(16rem, 40%); display: flex; flex-direction: column; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 .8rem 2rem rgba(11, 21, 39, .35); color: #fff; overflow: hidden; }
+.peca-3d-janela-vista { height: 10rem; cursor: grab; touch-action: none; }
+.peca-3d-janela-vista:active { cursor: grabbing; }
+.peca-3d-janela-info { padding: .6rem .85rem .7rem; background: var(--marinho); border-top: 1px solid rgba(255, 255, 255, .1); }
+.peca-3d-janela-nome { margin: 0; font: 600 .92rem/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.peca-3d-janela-medidas { margin: .25rem 0 0; font-size: .8rem; color: rgba(255, 255, 255, .72); font-variant-numeric: tabular-nums; }
+.peca-3d-janela-fechar { position: absolute; top: .3rem; right: .3rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgba(11, 21, 39, .55); color: #fff; cursor: pointer; transition: background 200ms; }
+.peca-3d-janela-fechar:hover { background: rgba(11, 21, 39, .85); }
+.peca-3d-janela-fechar:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.peca-3d-janela-fechar svg { width: 1.05rem; height: 1.05rem; }
 @media (max-width: 760px) {
   .peca-3d-palco { aspect-ratio: 1 / 1; }
   .peca-3d-capa { object-position: 42% 50%; }
+  /* no celular a janela vira uma faixa embaixo do quadro (a barrinha fica fora do quadro, não é coberta) */
+  .peca-3d-janela { left: .5rem; right: .5rem; bottom: .5rem; width: auto; height: 6rem; flex-direction: row; align-items: stretch; }
+  .peca-3d-janela-vista { flex: 0 0 6rem; height: auto; }
+  .peca-3d-janela-fundo { border-radius: 12px 0 0 12px; }
+  .peca-3d-janela-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: .4rem 3.3rem .4rem .75rem; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .1); }
+  .peca-3d-janela-nome { font-size: .85rem; -webkit-line-clamp: 2; }
+  .peca-3d-janela-medidas { font-size: .75rem; }
+  .peca-3d-janela-fechar { top: 50%; right: .4rem; transform: translateY(-50%); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .peca-3d-janela, .peca-3d-janela.aberta, .peca-3d-janela-fundo, .peca-3d-janela-fundo.aberta { transition: none; }
   .peca-3d-capa, .peca-3d-canvas { transition: none; }
   .peca-3d-faixa::-webkit-slider-thumb { transition: none; }
   .peca-3d-faixa::-moz-range-thumb { transition: none; }
@@ -410,4 +436,30 @@ figure { margin: 0; }
   .pausa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pausa-hero { left: 2.5cqw; bottom: 5cqw; }
   .vitrine-janela .pausa { left: .6rem; bottom: .6rem; }
+}
+
+/* Designer: celulares com conversa legível (pedido do dono, 15/12).
+   As telas .conversa têm 240 x 440 de layout com letra de 15,5 px. O aparelho nunca fica com menos de 14rem (224 px),
+   então a mensagem aparece com 13,5 px ou mais em qualquer tela. */
+.celular.conversa img { aspect-ratio: 9 / 16; }
+.palco-3d, .palco-fundo { right: 24%; width: 60%; }
+.palco-notebook { left: 0; width: 66%; bottom: 9%; }
+.palco-celular { right: 0; bottom: -6%; width: clamp(14rem, 36%, 16.5rem); }
+.dupla { grid-template-columns: repeat(2, minmax(14rem, 1fr)); max-width: 32rem; }
+.combo { padding: 0 14% 12% 0; }
+.combo-celular { bottom: -4%; width: clamp(14rem, 30%, 16rem); }
+@media (max-width: 760px) {
+  /* No celular o aparelho entra no fluxo: o palco cresce até a altura dele e o título continua no alto. */
+  .palco { aspect-ratio: auto; padding-top: 6rem; }
+  .palco-3d, .palco-fundo { top: 0; right: 0; width: 66%; }
+  .palco-notebook { left: 0; top: 3rem; bottom: auto; width: 78%; }
+  .palco-celular { position: relative; right: auto; bottom: auto; margin-left: auto; width: clamp(14rem, 70%, 16rem); }
+}
+@media (max-width: 560px) {
+  /* Um celular grande na automação (o pedido já aparece no topo da página). */
+  .dupla { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  .dupla .celular:first-child { width: clamp(14rem, 72%, 16rem); margin: 0 auto; }
+  .dupla .celular:last-child { display: none; }
+  .combo { padding: 0; }
+  .combo-celular { position: relative; right: auto; bottom: auto; width: clamp(14rem, 70%, 16rem); margin: -2.5rem 0 0 auto; }
 }

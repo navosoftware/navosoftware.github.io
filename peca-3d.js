@@ -54,7 +54,11 @@ export async function montar(el, aoProgresso) {
   // Peças: nós com "explodir". O deslocamento vem no espaço do mundo e vira espaço local do pai.
   const pecas = [];
   modelo.traverse((o) => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); }
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone();
+      // todas transparentes desde o começo (com opacidade 1 ficam iguais): esmaecer na seleção não recompila nada
+      o.material.userData.op0 = o.material.opacity; o.material.transparent = true;
+    }
     const ex = o.userData.explodir;
     if (Array.isArray(ex) && ex.length === 3) pecas.push(o);
   });
@@ -148,6 +152,9 @@ export async function montar(el, aoProgresso) {
   cena.add(sol, sol.target);
 
   // ---------- Controles de giro e zoom ----------
+  // O giro sozinho é nosso (não o autoRotate do OrbitControls): ele continua durante o zoom (rodinha e pinça) e enquanto
+  // a pessoa arrasta, e só pausa quando uma peça está selecionada. O zoom vai na direção do ponteiro ou do centro da
+  // pinça e é amortecido: os pedidos de zoom se acumulam e são aplicados aos poucos, quadro a quadro.
   const controles = new OrbitControls(camera, canvas);
   controles.enabled = false;              // só depois de "Ver em 3D"
   controles.enablePan = false;
@@ -155,13 +162,42 @@ export async function montar(el, aoProgresso) {
   controles.dampingFactor = 0.08;
   controles.rotateSpeed = dedo ? 0.9 : 0.7;
   controles.maxPolarAngle = Math.PI * 0.49; // não passa por baixo do chão
-  controles.autoRotate = !calmo;
-  controles.autoRotateSpeed = 1.6;
+  controles.autoRotate = false;
+  controles.zoomToCursor = true;
   controles.target.copy(centro(0));
+  const GIRO = (Math.PI * 2 / 60) * 1.6;  // rad/s do giro sozinho
+  const ZOOM_SUAVE = 0.09;                // s: amortecimento do zoom
+  const DERIVA = 0.6;                     // o zoom no ponteiro tira o centro do giro do meio da peça até 60% do raio
+  let velGiro = calmo ? 0 : 1, zoomLog = 0, zoomX = 0, zoomY = 0;
+  const zoomOriginal = Object.getPrototypeOf(controles)._updateZoomParameters;
+  controles._updateZoomParameters = (x, y) => { zoomX = x; zoomY = y; };
+  const pedirZoom = (log) => {
+    const d = camera.position.distanceTo(controles.target);
+    zoomLog = limitar(zoomLog + log, Math.log(controles.minDistance / d), Math.log(controles.maxDistance / d));
+    pedir();
+  };
+  controles._dollyIn = (s) => pedirZoom(Math.log(s));
+  controles._dollyOut = (s) => pedirZoom(-Math.log(s));
+  const eixoY = new Vector3(0, 1, 0), aux = new Vector3();
+  function girarCamera(ang) {
+    aux.copy(camera.position).sub(controles.target).applyAxisAngle(eixoY, ang);
+    camera.position.copy(controles.target).add(aux);
+  }
+  // A câmera nunca entra no meio das peças e o centro do giro não se afasta demais do meio da peça.
+  function guardarCamera() {
+    const meio = centro(t), r = raioEm(t);
+    aux.copy(controles.target).sub(meio);
+    const max = r * DERIVA;
+    if (aux.length() > max) { const corr = aux.clone().setLength(aux.length() - max).negate(); controles.target.add(corr); camera.position.add(corr); }
+    aux.copy(camera.position).sub(meio);
+    if (aux.length() < r * 1.2) camera.position.copy(meio).addScaledVector(aux.normalize(), r * 1.2);
+  }
 
+  let largura = 1, altura = 1;
   function ajustarTamanho() {
     const w = palco.clientWidth, h = palco.clientHeight;
     if (!w || !h) return;
+    largura = w; altura = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.setViewOffset(w, h, 0, h * 0.05, w, h); // sobe a peça um pouco para não ficar atrás do botão "Ver em 3D"
@@ -169,25 +205,24 @@ export async function montar(el, aoProgresso) {
     perto0 = distancia(0) * 0.45;
     limitarZoom();
     controles.maxDistance = distancia(1) * 1.6;
+    medirJanela();
     pedir();
   }
-  camera.position.copy(controles.target).addScaledVector(DIRECAO, 10);
-  new ResizeObserver(ajustarTamanho).observe(palco);
-  ajustarTamanho();
-  camera.position.copy(controles.target).addScaledVector(DIRECAO, distancia(0));
 
-  // Muda a explosão mantendo o ângulo e o zoom que a pessoa escolheu
+  // Muda a explosão mantendo o ângulo, o zoom e o ponto de zoom que a pessoa escolheu
   // moverFaixa = false quando quem manda é a própria barrinha (não puxa a alça de volta no meio do arrasto)
   function definir(v, moverFaixa = true) {
     v = limitar(v);
     const rel = camera.position.clone().sub(controles.target);
     const zoom = rel.length() / distancia(t);
+    const deriva = controles.target.clone().sub(centro(t));
     rel.normalize();
     t = v;
     posicionar(t);
     limitarZoom();
-    controles.target.copy(centro(t));
+    controles.target.copy(centro(t)).add(deriva);
     camera.position.copy(controles.target).addScaledVector(rel, Math.max(distancia(t) * zoom, controles.minDistance));
+    guardarCamera();
     el.dataset.desmonte = Math.round(t * 100); // estado real da peça (usado nos testes)
     if (moverFaixa) mostrarFaixa(Math.round(t * 100));
     pedir();
@@ -220,6 +255,145 @@ export async function montar(el, aoProgresso) {
     pedir();
   }
 
+  // ---------- Seleção: a peça escolhida brilha na cor da marca e as outras ficam transparentes ----------
+  const TRANSICAO = 0.25; // s
+  let selecionada = null, sobMouse = null, transicao = false;
+  function pintar(p) {
+    const u = p.userData, b = u.brilho || 0, f = u.esmaece || 0;
+    for (const m of u.mats) {
+      if (m.emissive) {
+        if (b > 0) { m.emissive.setHex(0x12a594); m.emissiveIntensity = 0.24 * b; }
+        else if (p === sobMouse && !selecionada) { m.emissive.setHex(0x2b59c3); m.emissiveIntensity = 0.35; }
+        else m.emissive.setHex(0x000000);
+      }
+      m.opacity = m.userData.op0 * (1 - 0.8 * f);
+      m.depthWrite = f < 0.35;
+    }
+  }
+  const aproximar = (v, a, passo) => (Math.abs(a - v) <= passo ? a : v + Math.sign(a - v) * passo);
+  function andarTransicao(dt) {
+    const passo = calmo ? 1 : Math.min(dt, 1 / 30) / TRANSICAO;
+    let falta = false;
+    for (const p of pecas) {
+      const u = p.userData, b0 = u.brilho || 0, e0 = u.esmaece || 0;
+      const ab = p === selecionada ? 1 : 0, ae = selecionada && p !== selecionada ? 1 : 0;
+      const b = aproximar(b0, ab, passo), e = aproximar(e0, ae, passo);
+      if (b !== b0 || e !== e0) { u.brilho = b; u.esmaece = e; pintar(p); }
+      if (b !== ab || e !== ae) falta = true;
+    }
+    transicao = falta;
+  }
+
+  // Janela da peça: fica no canto (no celular, uma faixa embaixo do quadro). A peça sozinha é desenhada pelo mesmo
+  // renderer, num recorte (scissor) do canvas, com uma câmera que só vê a camada 1. O fundo da janela fica atrás do
+  // canvas; a moldura, o nome e o botão ficam na frente.
+  const fundoJanela = document.createElement('div');
+  fundoJanela.className = 'peca-3d-janela-fundo';
+  fundoJanela.setAttribute('aria-hidden', 'true');
+  const janela = document.createElement('section');
+  janela.className = 'peca-3d-janela';
+  janela.setAttribute('role', 'dialog');
+  janela.setAttribute('aria-label', 'Peça selecionada');
+  janela.innerHTML = '<div class="peca-3d-janela-vista" title="Arraste para girar a peça"></div>'
+    + '<div class="peca-3d-janela-info"><p class="peca-3d-janela-nome" aria-live="polite"></p><p class="peca-3d-janela-medidas"></p></div>'
+    + '<button type="button" class="peca-3d-janela-fechar" aria-label="Fechar a peça selecionada"><svg aria-hidden="true" focusable="false"><use href="#i-fechar"></use></svg></button>';
+  const vista = janela.querySelector('.peca-3d-janela-vista');
+  const nomeJanela = janela.querySelector('.peca-3d-janela-nome');
+  const medidasJanela = janela.querySelector('.peca-3d-janela-medidas');
+  const btnJanela = janela.querySelector('.peca-3d-janela-fechar');
+  palco.append(janela);
+  const camMini = new PerspectiveCamera(30, 1, 0.001, 100);
+  camMini.layers.set(1);
+  sol.layers.enable(1); // a mesma luz nas duas vistas (o mesmo programa de sombra, sem recompilar)
+  const mini = { az: 0.75, el: 0.38, arrasto: null };
+  let recorte = null;
+  function medirJanela() {
+    if (!selecionada) { recorte = null; return; }
+    const c = canvas.getBoundingClientRect(), v = vista.getBoundingClientRect();
+    if (!v.width || !v.height) { recorte = null; return; }
+    const x = v.left - c.left, y = v.top - c.top;
+    recorte = { x, y: c.height - y - v.height, w: v.width, h: v.height };
+    Object.assign(fundoJanela.style, { left: `${x}px`, top: `${y}px`, width: `${v.width}px`, height: `${v.height}px` });
+    camMini.aspect = v.width / v.height;
+  }
+  const caixaMini = new Box3(), esferaMini = new Sphere();
+  function desenharMini(dt) {
+    if (!calmo && !mini.arrasto) mini.az += 0.5 * dt;
+    caixaMini.setFromObject(selecionada).getBoundingSphere(esferaMini);
+    const meio = Math.tan(camMini.fov * Math.PI / 360), dist = esferaMini.radius / Math.min(meio, meio * camMini.aspect) * 1.15;
+    camMini.position.set(Math.sin(mini.az) * Math.cos(mini.el), Math.sin(mini.el), Math.cos(mini.az) * Math.cos(mini.el))
+      .multiplyScalar(dist).add(esferaMini.center);
+    camMini.near = dist / 50; camMini.far = dist * 4;
+    camMini.updateProjectionMatrix();
+    camMini.lookAt(esferaMini.center);
+    const mats = selecionada.userData.mats, brilho = mats.map((m) => m.emissiveIntensity);
+    mats.forEach((m) => { m.emissiveIntensity = 0; }); // na janela a peça aparece com a cor de verdade
+    renderer.setScissorTest(true);
+    renderer.setScissor(recorte.x, recorte.y, recorte.w, recorte.h);
+    renderer.setViewport(recorte.x, recorte.y, recorte.w, recorte.h);
+    renderer.render(cena, camMini);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, largura, altura);
+    mats.forEach((m, i) => { m.emissiveIntensity = brilho[i]; });
+  }
+  function selecionar(p) {
+    if (p === selecionada) return;
+    if (selecionada) selecionada.traverse((o) => { if (o.isMesh) o.layers.disable(1); });
+    selecionada = p;
+    transicao = true;
+    if (p) {
+      // a escolhida fica inteira e as outras transparentes: dá para ver a peça mesmo se ela estiver por dentro
+      p.traverse((o) => { if (o.isMesh) o.layers.enable(1); });
+      const tam = new Box3().setFromObject(p).getSize(new Vector3()).multiplyScalar(1000);
+      nomeJanela.textContent = p.userData.rotulo;
+      nomeJanela.title = p.userData.rotulo;
+      const [l, pr, a] = [tam.x, tam.z, tam.y].map(Math.round);
+      medidasJanela.textContent = `${l} × ${pr} × ${a} mm`;
+      medidasJanela.title = "largura × profundidade × altura";
+      medidasJanela.setAttribute("aria-label", `Largura ${l}, profundidade ${pr} e altura ${a} milímetros`);
+      janela.setAttribute('aria-label', `Peça selecionada: ${p.userData.rotulo}`);
+      // a janela começa olhando a maior face da peça (frente de gaveta de frente, tampo e prateleira de cima)
+      const faces = [tam.x * tam.y, tam.z * tam.y, tam.x * tam.z];
+      const maior = faces.indexOf(Math.max(...faces));
+      mini.az = maior === 1 ? Math.PI / 2 - 0.45 : 0.45;
+      mini.el = maior === 2 ? 0.95 : 0.3;
+      janela.classList.add('aberta');
+      fundoJanela.classList.add('aberta');
+      el.dataset.selecao = p.userData.rotulo; // usado nos testes
+      etiqueta.hidden = true;
+      medirJanela();
+    } else {
+      janela.classList.remove('aberta');
+      fundoJanela.classList.remove('aberta');
+      delete el.dataset.selecao;
+      recorte = null;
+    }
+    pedir();
+  }
+  function fecharJanela() {
+    const tinhaFoco = janela.contains(document.activeElement);
+    selecionar(null);
+    if (tinhaFoco) (el.dataset.estado === 'ativo' ? btnFechar : btnVer).focus({ preventScroll: true });
+  }
+  btnJanela.addEventListener('click', fecharJanela);
+  // girar a peça dentro da janela
+  vista.addEventListener('pointerdown', (e) => {
+    vista.setPointerCapture(e.pointerId);
+    mini.arrasto = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    e.preventDefault();
+  });
+  vista.addEventListener('pointermove', (e) => {
+    const a = mini.arrasto;
+    if (!a || a.id !== e.pointerId) return;
+    mini.az -= (e.clientX - a.x) * 0.012;
+    mini.el = limitar(mini.el + (e.clientY - a.y) * 0.01, -1.2, 1.2);
+    a.x = e.clientX; a.y = e.clientY;
+    pedir();
+  });
+  const soltarMini = (e) => { if (mini.arrasto && mini.arrasto.id === e.pointerId) mini.arrasto = null; };
+  vista.addEventListener('pointerup', soltarMini);
+  vista.addEventListener('pointercancel', soltarMini);
+
   // ---------- Laço de desenho: só roda quando algo muda e a peça está na tela ----------
   // (variáveis do laço declaradas no começo de montar)
   function pedir() { sujo = true; if (!quadro && visivel) quadro = requestAnimationFrame(desenhar); }
@@ -239,14 +413,36 @@ export async function montar(el, aoProgresso) {
       definir(novo, false);
       if (novo === alvo) alvo = null; else seguir = true;
     }
+    // giro sozinho: acelera e freia suave; pausa só com uma peça selecionada
+    const giroAlvo = !calmo && !selecionada ? 1 : 0;
+    velGiro = Math.abs(giroAlvo - velGiro) < 0.002 ? giroAlvo : velGiro + (giroAlvo - velGiro) * (1 - Math.exp(-dt / 0.3));
+    if (velGiro > 0) { girarCamera(-GIRO * velGiro * dt); seguir = true; }
+    // zoom amortecido, na direção do ponteiro ou do centro da pinça
+    if (zoomLog !== 0) {
+      const parte = calmo || Math.abs(zoomLog) < 0.002 ? zoomLog : zoomLog * (1 - Math.exp(-dt / ZOOM_SUAVE));
+      zoomLog -= parte;
+      if (parte < 0) zoomOriginal.call(controles, zoomX, zoomY); // aproxima na direção do ponteiro; afasta a partir do centro
+      controles._scale *= Math.exp(parte);
+      if (parte > 0) { // ao afastar, o centro do giro volta aos poucos para o meio da peça
+        const volta = aux.copy(centro(t)).sub(controles.target).multiplyScalar(Math.min(1, parte * 2.5));
+        controles.target.add(volta); camera.position.add(volta);
+      }
+      seguir = true;
+    }
     if (controles.update(dt)) seguir = true;
-    if (controles.autoRotate) seguir = true;
-    if (seguir || sujo) { renderer.render(cena, camera); sujo = false; desenhados++; }
+    guardarCamera();
+    if (transicao) { andarTransicao(dt); seguir = true; }
+    if (selecionada && recorte && !calmo) seguir = true; // a peça gira devagar na janela
+    if (seguir || sujo) {
+      renderer.render(cena, camera);
+      if (selecionada && recorte) desenharMini(dt);
+      sujo = false; desenhados++;
+    }
     // Um só pedido de quadro por vez: o evento "change" dos controles pode já ter pedido um (sem isso os laços se multiplicam)
     if (seguir && visivel && !quadro) quadro = requestAnimationFrame(desenhar);
   }
   controles.addEventListener('change', pedir);
-  controles.addEventListener('start', () => { controles.autoRotate = false; esconderDica(); });
+  controles.addEventListener('start', () => esconderDica());
 
   new IntersectionObserver((itens) => {
     for (const i of itens) {
@@ -256,25 +452,26 @@ export async function montar(el, aoProgresso) {
     }
   }).observe(el);
 
-  // ---------- Nome da peça ao passar o mouse ou tocar ----------
+  // ---------- Peça sob o mouse (nome e cursor de mão) e seleção por clique ou toque ----------
   const raio3d = new Raycaster(), ponto = new Vector2();
-  let destacada = null, timerEtiqueta = 0;
   function pecaEm(x, y) {
     const r = canvas.getBoundingClientRect();
     ponto.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     raio3d.setFromCamera(ponto, camera);
-    const hit = raio3d.intersectObject(modelo, true)[0];
+    const hit = raio3d.intersectObject(modelo, true)[0]; // a peça da frente, mesmo transparente: tocar nela troca a seleção
     for (let o = hit && hit.object; o; o = o.parent) if (pecas.includes(o)) return o;
     return null;
   }
   function destacar(p, x, y) {
-    if (p !== destacada) {
-      if (destacada) destacada.userData.mats.forEach((m) => m.emissive && m.emissive.setHex(0x000000));
-      if (p) p.userData.mats.forEach((m) => { if (m.emissive) { m.emissive.setHex(0x2b59c3); m.emissiveIntensity = 0.35; } });
-      destacada = p;
+    if (p !== sobMouse) {
+      const antes = sobMouse;
+      sobMouse = p;
+      if (antes) pintar(antes);
+      if (p) pintar(p);
+      canvas.style.cursor = p ? 'pointer' : '';
       pedir();
     }
-    if (!p) { etiqueta.hidden = true; return; }
+    if (!p || p === selecionada) { etiqueta.hidden = true; return; } // o nome da selecionada já está na janela
     const r = palco.getBoundingClientRect();
     etiqueta.textContent = p.userData.rotulo;
     etiqueta.hidden = false;
@@ -289,15 +486,32 @@ export async function montar(el, aoProgresso) {
     if (!pendente) requestAnimationFrame(() => { const p = pendente; pendente = null; destacar(pecaEm(p.x, p.y), p.x, p.y); });
     pendente = { x: e.clientX, y: e.clientY };
   });
-  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') destacar(null); }); // no toque, o pointerleave vem logo após o pointerup
-  let toque = null;
-  canvas.addEventListener('pointerdown', (e) => { toque = { x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') destacar(null); });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!toque || Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 6) return;
-    destacar(pecaEm(e.clientX, e.clientY), e.clientX, e.clientY);
-    clearTimeout(timerEtiqueta);
-    if (e.pointerType !== 'mouse') timerEtiqueta = setTimeout(() => destacar(null), 2500);
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') destacar(null); });
+  // Clique ou toque = apertar e soltar quase sem mexer, rápido e com um dedo só. Arrastar (girar) ou pinçar não seleciona.
+  const dedosNaTela = new Map();
+  let gesto = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    dedosNaTela.set(e.pointerId, true);
+    if (dedosNaTela.size === 1) gesto = { x: e.clientX, y: e.clientY, t: performance.now(), mexeu: false, varios: false, tol: e.pointerType === 'mouse' ? 5 : 10 };
+    else if (gesto) gesto.varios = true;
+    if (e.pointerType === 'mouse') destacar(null);
   });
+  canvas.addEventListener('pointermove', (e) => {
+    if (gesto && dedosNaTela.has(e.pointerId) && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > gesto.tol) gesto.mexeu = true;
+  });
+  const soltar = (e) => {
+    const g = gesto;
+    dedosNaTela.delete(e.pointerId);
+    if (!dedosNaTela.size) gesto = null;
+    if (e.type !== 'pointerup' || !g || g.varios || g.mexeu || dedosNaTela.size) return;
+    if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > g.tol || performance.now() - g.t > 700) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const p = pecaEm(e.clientX, e.clientY);
+    if (el.dataset.estado !== 'ativo') { if (!p) return; ativar(); } // no computador, clicar numa peça já abre o 3D
+    selecionar(p); // tocar fora das peças fecha a janela; tocar em outra troca
+  };
+  canvas.addEventListener('pointerup', soltar);
+  canvas.addEventListener('pointercancel', soltar);
 
   // ---------- Modo ativo: o 3D captura o toque; "Fechar" devolve a rolagem ----------
   let timerDica = 0;
@@ -305,11 +519,10 @@ export async function montar(el, aoProgresso) {
   function ativar() {
     el.dataset.estado = 'ativo';
     controles.enabled = true;
-    controles.autoRotate = false;
     btnVer.hidden = true;
     btnFechar.hidden = false;
     btnFechar.focus({ preventScroll: true });
-    dica.textContent = dedo ? 'Arraste para girar. Use dois dedos para aproximar.' : 'Arraste para girar. Use a rodinha do mouse para aproximar.';
+    dica.textContent = dedo ? 'Arraste para girar, use dois dedos para aproximar e toque numa peça para ver.' : 'Arraste para girar, use a rodinha para aproximar e clique numa peça para ver.';
     dica.hidden = false;
     clearTimeout(timerDica);
     timerDica = setTimeout(esconderDica, 3500);
@@ -319,14 +532,19 @@ export async function montar(el, aoProgresso) {
     el.dataset.estado = 'pronto';
     controles.enabled = false;
     destacar(null);
+    selecionar(null);
     esconderDica();
     btnFechar.hidden = true;
     btnVer.hidden = false;
     if (focar) btnVer.focus({ preventScroll: true });
   }
   btnFechar.addEventListener('click', () => fechar());
-  // Esc no documento: depois de clicar no canvas o foco vai para a página, não para a figura
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.dataset.estado === 'ativo') fechar(); });
+  // Esc no documento (depois de clicar no canvas o foco vai para a página): primeiro fecha a janela da peça, depois o 3D
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (selecionada) fecharJanela();
+    else if (el.dataset.estado === 'ativo') fechar();
+  });
 
   // Barrinha: controla a explosão em tempo real enquanto arrasta (toque fica só nela: touch-action none no CSS)
   faixa.addEventListener('input', () => {
@@ -349,12 +567,18 @@ export async function montar(el, aoProgresso) {
     io.observe(palco);
   }
 
+  camera.position.copy(controles.target).addScaledVector(DIRECAO, 10);
+  new ResizeObserver(ajustarTamanho).observe(palco);
+  ajustarTamanho();
+  camera.position.copy(controles.target).addScaledVector(DIRECAO, distancia(0));
+
   canvas.setAttribute('role', 'img');
   const tipos = [...new Set(pecas.map((p) => p.userData.rotulo))];
-  canvas.setAttribute('aria-label', `Modelo 3D com ${pecas.length} peças: ${tipos.slice(0, 8).join(', ')}${tipos.length > 8 ? ' e outras' : ''}.`);
+  canvas.setAttribute('aria-label', `Modelo 3D com ${pecas.length} peças: ${tipos.slice(0, 8).join(', ')}${tipos.length > 8 ? ' e outras' : ''}. Clique ou toque numa peça para ver o nome e as medidas.`);
   palco.prepend(canvas);
+  palco.prepend(fundoJanela); // atrás do canvas
   definir(0);
   renderer.compile(cena, camera);
   el.dataset.estado = 'pronto';
-  return { ativar, fechar, alternar, definir, renderer, pecas: () => pecas.map((p) => p.userData.rotulo) };
+  return { ativar, fechar, alternar, definir, selecionar, renderer, pecas: () => pecas.map((p) => p.userData.rotulo) };
 }
